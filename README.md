@@ -1,0 +1,26 @@
+# Sailwave Import Manager
+
+A Joomla extension that gets a sailing club's [Sailwave](https://www.sailwave.com) results onto its website exactly as Sailwave made them, without copying, pasting or editing HTML.
+
+**Status: planning.** Nothing is built yet. The plan is in [`docs/build-brief.md`](docs/build-brief.md).
+
+## The idea
+
+- The scorer publishes from Sailwave straight to an FTP inbox (explicit FTPS), or uses an upload form on the website.
+- The server checks the file, keeps it unchanged, and waits for an authorised person to confirm it (or posts it automatically once the club trusts the process).
+- The stored file is shown in an isolated, sandboxed frame, so Sailwave's own styles and scripts work and cannot touch the site.
+- Each regatta has a fixed address, and earlier versions can be put back with one click.
+
+## Planned parts
+
+| Part | What it is |
+|---|---|
+| `pkg_sailwaveimport` | The installable package |
+| `com_sailwaveimport` | Admin screens, upload form, checks, emails, and the page that shows results |
+| `plg_task_sailwaveimport` | Joomla scheduled task that picks files up from the inbox |
+
+Targets Joomla 6. Licensed GPL-2.0-or-later.
+
+## Configuration, not code
+
+Nothing specific to one site or club is built in. The inbox location, regatta list, groups allowed to confirm, email recipients, automatic-posting switch, size limits and frame settings are all options in the component's admin screen.
