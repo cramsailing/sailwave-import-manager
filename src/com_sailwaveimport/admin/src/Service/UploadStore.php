@@ -91,6 +91,19 @@ final class UploadStore
         return $this->db->setQuery($query, 0, 1)->loadObject() ?: null;
     }
 
+    /** A file a poster may preview: waiting, live or replaced. Rejected files are never served. */
+    public function uploadForPreview(int $uploadId): ?object
+    {
+        $query = $this->db->getQuery(true)
+            ->select($this->db->quoteName(['id', 'sha256', 'charset', 'template_kind', 'received', 'size']))
+            ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+            ->where($this->db->quoteName('id') . ' = :id')
+            ->whereIn($this->db->quoteName('state'), ['waiting', 'current', 'replaced'], ParameterType::STRING)
+            ->bind(':id', $uploadId, ParameterType::INTEGER);
+
+        return $this->db->setQuery($query)->loadObject() ?: null;
+    }
+
     public function content(int $uploadId): ?string
     {
         $query = $this->db->getQuery(true)

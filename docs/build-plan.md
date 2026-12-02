@@ -45,7 +45,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 1 | Data model, options screen, ACL, regatta admin (**done**, checked by `dev/smoke-step1.sh`) | Options save; regatta list editable by the right group only |
 | 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files (**done**; also run once over real private files, nothing copied) | Unit tests accept the three templates and reject others |
 | 3 | Raw endpoint and frame page with height, width and link scripts (**done**: `dev/smoke-step3.sh`, plus the browser checks below) | Isolation, highlights, race links, phone-width pan verified in the browser |
-| 4 | Upload form, Post Results screen, publish, replace, restore | Full flow as a non-administrator account |
+| 4 | Upload form, Post Results screen, publish, replace, restore (**done**: `dev/smoke-step4.sh`, 38 checks as non-administrator accounts) | Full flow as a non-administrator account |
 | 5 | Inbox scanner, scheduler task, CLI, emails | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
 | 6 | Automatic mode and holds | Auto posts only on clean match; fewer races and final-to-provisional are held |
 | 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip | Docs cover setup from scratch |
@@ -78,3 +78,12 @@ Notes for later steps:
 
 - If the club site turns on Joomla's HTTP headers plugin with its own Content-Security-Policy, that policy applies to the served file as well as ours, and could block Sailwave's CDN script or inline scripts. Check this on the club dev site in step 8.
 - The widest-table measure ignores percentage-width header tables on purpose: they follow the frame, so measuring them made the frame grow without limit.
+
+## Step 4 decisions and notes
+
+- **One intake path.** `UploadService::ingest()` is what the upload form calls now and the FTP pickup will call in step 5, so both routes get the same checks, duplicate detection and regatta matching. Every arrival is stored, including rejected ones, so there is a record.
+- **Publishing re-runs the checks** on the stored bytes. A warning needs the person to tick a box; a rejected file cannot be published; a hold (fewer races, final to provisional) only stops *automatic* posting, since a person is confirming.
+- **Restore.** A person with the posting permission can put back the most recent replaced version ("Put the old one back"). Putting back anything older needs the manage permission. The service supports older versions; the screen only offers the latest. A fuller version list for managers can come later.
+- **Emails are not sent yet.** Arrival, rejection and posting emails with the one-click undo belong to step 5, with the pickup.
+- **Tests now run on PHP 8.3** (`scripts/test.sh`, or `scripts/test.sh 8.5`). The parser double-decoded accented letters on 8.3 while passing on 8.5, because libxml re-read the file's charset declaration. Found by the review screen showing a doubled accent; fixed by dropping the declaration from the decoded working copy, and the existing charset test now guards it on the supported version.
+- A live version stored without a summary is read from its file for the "this replaces" line, not shown as zero races.

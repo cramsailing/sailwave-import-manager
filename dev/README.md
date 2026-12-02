@@ -6,8 +6,11 @@ Needs Docker. Nothing here touches a real site.
 ./scripts/build.sh      # build build/pkg_sailwaveimport.zip
 ./dev/up.sh             # start Joomla 6, MariaDB, mail catcher (first run takes a minute)
 ./dev/install.sh        # install or upgrade the package into the local Joomla
-./scripts/test.sh       # PHPUnit, run in Docker
+./scripts/test.sh       # PHPUnit in Docker on PHP 8.3 (add 8.5 to try another version)
+./dev/seed-fixtures.sh  # load the synthetic fixtures as posted results
 ./dev/smoke-step1.sh    # functional checks against the local site (creates test data there)
+./dev/smoke-step3.sh    # public pages and the sandboxed file endpoint
+./dev/smoke-step4.sh    # posting flow as non-administrator accounts
 ./dev/down.sh           # stop and wipe the local site
 ```
 
@@ -18,3 +21,4 @@ Needs Docker. Nothing here touches a real site.
 - After installing a new plugin or namespace, delete `administrator/cache/autoload_psr4.php` in the container if a class is reported as not found.
 - The SQL install script runs only on a fresh install. After changing it, run `./dev/down.sh`, `./dev/up.sh`, `./scripts/build.sh`, `./dev/install.sh`.
 - `dev/set_option.py` saves the options screen the way a browser does; a hand-built POST without the permission fields fails with a generic error.
+- The smoke scripts set the component's permission rules for what they test, so run one at a time and expect the last one run to leave its rules behind.

@@ -42,6 +42,15 @@ class Router extends RouterView
         $regatta->setKey('id')->setParent($season, 'season');
         $this->registerView($regatta);
 
+        $post = new RouterViewConfiguration('post');
+        $this->registerView($post);
+
+        $review = new RouterViewConfiguration('review');
+        $review->setKey('id')->setParent($post);
+        $this->registerView($review);
+
+        $this->registerView(new RouterViewConfiguration('upload'));
+
         parent::__construct($app, $menu);
 
         $this->attachRule(new MenuRules($this));
@@ -55,6 +64,16 @@ class Router extends RouterView
     }
 
     public function getSeasonId($segment, $query)
+    {
+        return ctype_digit((string) $segment) ? (int) $segment : false;
+    }
+
+    public function getReviewSegment($id, $query)
+    {
+        return [(int) $id => (string) (int) $id];
+    }
+
+    public function getReviewId($segment, $query)
     {
         return ctype_digit((string) $segment) ? (int) $segment : false;
     }

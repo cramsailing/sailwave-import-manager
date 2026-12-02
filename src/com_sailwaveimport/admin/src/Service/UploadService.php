@@ -1,0 +1,467 @@
+<?php
+
+/**
+ * @package     Sailwave Import Manager
+ * @copyright   (C) 2026 Sailwave Import Manager contributors
+ * @license     GNU General Public License version 2 or later
+ */
+
+declare(strict_types=1);
+
+namespace SailwaveImportManager\Component\SailwaveImport\Administrator\Service;
+
+use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
+use Joomla\Registry\Registry;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckOptions;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckResult;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckRunner;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Finding;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\RegattaMatcher;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SailwaveParser;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Everything that happens to an uploaded file: arrival, review, publishing, undo and discarding.
+ *
+ * Both the upload form and the FTP pickup call ingest(), so a file gets the same checks either way.
+ * Errors that a person should read are thrown as DomainException carrying a language key.
+ */
+final class UploadService
+{
+    public const WAITING  = 'waiting';
+    public const CURRENT  = 'current';
+    public const REPLACED = 'replaced';
+    public const REJECTED = 'rejected';
+
+    private const NO_BYTES = ['content'];
+
+    public function __construct(
+        private readonly DatabaseInterface $db,
+        private readonly Registry $params,
+        private readonly CheckRunner $checks = new CheckRunner(),
+    ) {
+    }
+
+    // ---------------------------------------------------------------- arrival
+
+    public function ingest(string $bytes, string $sourceType, string $source, string $originalName, ?int $regattaId = null): IngestResult
+    {
+        $sha = hash('sha256', $bytes);
+
+        $existing = $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->select($this->db->quoteName(['id', 'regatta_id']))
+                ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->where($this->db->quoteName('sha256') . ' = :sha')
+                ->whereIn($this->db->quoteName('state'), [self::WAITING, self::CURRENT, self::REJECTED], ParameterType::STRING)
+                ->order($this->db->quoteName('id') . ' DESC')
+                ->bind(':sha', $sha),
+            0,
+            1
+        )->loadObject();
+
+        if ($existing) {
+            return new IngestResult(IngestResult::DUPLICATE, (int) $existing->id, $existing->regatta_id === null ? null : (int) $existing->regatta_id, []);
+        }
+
+        $result = $this->check($bytes, $regattaId);
+
+        if ($regattaId === null && $result->parsed !== null && $result->parsed->isSailwave) {
+            $regattaId = (new RegattaMatcher())->find($result->parsed, $this->matchCandidates());
+
+            if ($regattaId !== null) {
+                $result = $this->check($bytes, $regattaId);
+            }
+        }
+
+        $state  = $result->isRejected() ? self::REJECTED : self::WAITING;
+        $parsed = $result->parsed;
+        $now    = Factory::getDate()->toSql();
+        $size   = strlen($bytes);
+        $kind   = $parsed ? $parsed->templateKind : '';
+        $chars  = $parsed ? $parsed->charset : '';
+        $sum    = $parsed ? $this->json($parsed->toArray()) : null;
+        $warn   = $this->json(array_map(static fn (Finding $f) => $f->toArray(), $result->findings));
+        $slot   = 1;
+        $type   = substr($sourceType, 0, 8);
+        $src    = substr($source, 0, 255);
+        $name   = substr($originalName, 0, 255);
+
+        $query = $this->db->getQuery(true)
+            ->insert($this->db->quoteName('#__sailwaveimport_uploads'))
+            ->columns($this->db->quoteName(['regatta_id', 'slot', 'state', 'source_type', 'source', 'original_name', 'received', 'sha256', 'size', 'charset', 'template_kind', 'summary', 'warnings', 'content']))
+            ->values(':regatta, :slot, :state, :stype, :src, :name, :received, :sha, :size, :charset, :kind, :summary, :warnings, :content')
+            ->bind(':regatta', $regattaId, $regattaId === null ? ParameterType::NULL : ParameterType::INTEGER)
+            ->bind(':slot', $slot, ParameterType::INTEGER)
+            ->bind(':state', $state)
+            ->bind(':stype', $type)
+            ->bind(':src', $src)
+            ->bind(':name', $name)
+            ->bind(':received', $now)
+            ->bind(':sha', $sha)
+            ->bind(':size', $size, ParameterType::INTEGER)
+            ->bind(':charset', $chars)
+            ->bind(':kind', $kind)
+            ->bind(':summary', $sum, $sum === null ? ParameterType::NULL : ParameterType::STRING)
+            ->bind(':warnings', $warn)
+            ->bind(':content', $bytes, ParameterType::LARGE_OBJECT);
+
+        $this->db->setQuery($query)->execute();
+
+        return new IngestResult($state === self::REJECTED ? IngestResult::REJECTED : IngestResult::WAITING, (int) $this->db->insertid(), $regattaId, $result->findings);
+    }
+
+    /** True when this person has already sent as many files through the form this hour as the option allows. */
+    public function rateLimited(int $userId): bool
+    {
+        $limit = max(1, (int) $this->params->get('form_rate_limit', 10));
+        $since = Factory::getDate('-1 hour')->toSql();
+        $uid   = (string) $userId;
+
+        $count = (int) $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->select('COUNT(*)')
+                ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->where($this->db->quoteName('source_type') . " = 'form'")
+                ->where($this->db->quoteName('source') . ' = :uid')
+                ->where($this->db->quoteName('received') . ' >= :since')
+                ->bind(':uid', $uid)
+                ->bind(':since', $since)
+        )->loadResult();
+
+        return $count >= $limit;
+    }
+
+    // ----------------------------------------------------------------- review
+
+    /** Runs the checks on a stored file, against the regatta it is (or would be) assigned to. */
+    public function checkStored(int $uploadId, ?int $regattaId): ?CheckResult
+    {
+        $bytes = $this->content($uploadId);
+
+        return $bytes === null ? null : $this->check($bytes, $regattaId);
+    }
+
+    public function upload(int $id): ?object
+    {
+        $query = $this->db->getQuery(true)
+            ->select($this->db->quoteName(array_diff($this->columns(), self::NO_BYTES)))
+            ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+            ->where($this->db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        return $this->db->setQuery($query)->loadObject() ?: null;
+    }
+
+    public function content(int $id): ?string
+    {
+        $query = $this->db->getQuery(true)
+            ->select($this->db->quoteName('content'))
+            ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+            ->where($this->db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $content = $this->db->setQuery($query)->loadResult();
+
+        return $content === null ? null : (string) $content;
+    }
+
+    /** @return list<object> Waiting files, oldest first, with the regatta name when assigned. */
+    public function waiting(): array
+    {
+        $query = $this->db->getQuery(true)
+            ->select('u.id, u.regatta_id, u.source_type, u.source, u.original_name, u.received, u.template_kind, u.warnings, r.name AS regatta_name')
+            ->from($this->db->quoteName('#__sailwaveimport_uploads', 'u'))
+            ->join('LEFT', $this->db->quoteName('#__sailwaveimport_regattas', 'r') . ' ON r.id = u.regatta_id')
+            ->where($this->db->quoteName('u.state') . ' = ' . $this->db->quote(self::WAITING))
+            ->order($this->db->quoteName('u.received') . ' ASC');
+
+        return $this->db->setQuery($query)->loadObjectList() ?: [];
+    }
+
+    /** @return list<object> Published regattas of the current season and later, for choosing and listing. */
+    public function regattas(): array
+    {
+        $season = (new ResultsAccess(new UploadStore($this->db), $this->params))->currentSeason();
+
+        $query = $this->db->getQuery(true)
+            ->select('r.*')
+            ->select('(SELECT u.id FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' LIMIT 1) AS current_id")
+            ->select('(SELECT u.id FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'replaced' ORDER BY u.decided DESC, u.id DESC LIMIT 1) AS previous_id")
+            ->from($this->db->quoteName('#__sailwaveimport_regattas', 'r'))
+            ->where($this->db->quoteName('r.published') . ' = 1')
+            ->where($this->db->quoteName('r.season') . ' >= :season')
+            ->order($this->db->quoteName('r.regatta_date') . ' ASC')
+            ->bind(':season', $season, ParameterType::INTEGER);
+
+        return $this->db->setQuery($query)->loadObjectList() ?: [];
+    }
+
+    /** The live version of a regatta as facts the checks compare with, or null. */
+    public function currentFacts(int $regattaId, int $slot = 1): ?object
+    {
+        $row = (new UploadStore($this->db))->findCurrent($regattaId, $slot);
+
+        if (!$row) {
+            return null;
+        }
+
+        $summary = $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->select($this->db->quoteName('summary'))
+                ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':id', $row->id, ParameterType::INTEGER)
+        )->loadResult();
+
+        $data = is_string($summary) ? (json_decode($summary, true) ?: []) : [];
+
+        // A version stored without a summary is read from the file itself rather than counted as zero races.
+        if (!isset($data['raceCount'])) {
+            $bytes = $this->content((int) $row->id);
+            $data  = $bytes !== null ? (new SailwaveParser())->parse($bytes)->toArray() : [];
+        }
+
+        return (object) [
+            'id'         => (int) $row->id,
+            'received'   => $row->received,
+            'raceCount'  => isset($data['raceCount']) ? (int) $data['raceCount'] : null,
+            'status'     => (string) ($data['statusKind'] ?? ''),
+            'statusText' => (string) ($data['statusText'] ?? ''),
+        ];
+    }
+
+    // ------------------------------------------------------------ transitions
+
+    public function assign(int $uploadId, ?int $regattaId): void
+    {
+        $upload = $this->upload($uploadId);
+
+        if (!$upload || $upload->state !== self::WAITING) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_NOT_WAITING');
+        }
+
+        $this->setRegatta($uploadId, $regattaId);
+    }
+
+    /**
+     * Makes a waiting file the live version. The checks run again here on the stored bytes, so
+     * nothing the browser sends can skip them.
+     *
+     * @throws \DomainException with a language key when the file cannot be published.
+     */
+    public function publish(int $uploadId, int $userId, ?int $regattaId, bool $acknowledgedWarnings): void
+    {
+        $upload = $this->upload($uploadId);
+
+        if (!$upload || $upload->state !== self::WAITING) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_NOT_WAITING');
+        }
+
+        $regattaId ??= $upload->regatta_id === null ? null : (int) $upload->regatta_id;
+
+        if ($regattaId === null || !(new UploadStore($this->db))->regatta($regattaId)) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_CHOOSE_REGATTA');
+        }
+
+        $result = $this->checkStored($uploadId, $regattaId);
+
+        if ($result === null || $result->isRejected()) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_CANNOT_PUBLISH');
+        }
+
+        if ($result->has(Finding::WARN) && !$acknowledgedWarnings) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_WARNINGS_NOT_ACKNOWLEDGED');
+        }
+
+        $this->db->transactionStart();
+
+        try {
+            $this->setRegatta($uploadId, $regattaId);
+            $this->moveCurrentToReplaced($regattaId, (int) $upload->slot);
+            $this->makeCurrent($uploadId, $userId);
+            $this->prune($regattaId, (int) $upload->slot);
+            $this->db->transactionCommit();
+        } catch (\Throwable $e) {
+            $this->db->transactionRollback();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Puts an earlier version back. A person who may post can undo the latest replacement;
+     * putting back anything older needs the manage permission.
+     */
+    public function restore(int $uploadId, int $userId, bool $canManage): void
+    {
+        $upload = $this->upload($uploadId);
+
+        if (!$upload || $upload->state !== self::REPLACED || $upload->regatta_id === null) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_NOT_RESTORABLE');
+        }
+
+        $regattaId = (int) $upload->regatta_id;
+        $slot      = (int) $upload->slot;
+
+        if (!$canManage && $this->latestReplacedId($regattaId, $slot) !== (int) $upload->id) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_RESTORE_OLDER');
+        }
+
+        $this->db->transactionStart();
+
+        try {
+            $this->moveCurrentToReplaced($regattaId, $slot);
+            $this->makeCurrent($uploadId, $userId);
+            $this->db->transactionCommit();
+        } catch (\Throwable $e) {
+            $this->db->transactionRollback();
+
+            throw $e;
+        }
+    }
+
+    /** A person decides a waiting file is not to be posted. It is kept for the retention period. */
+    public function discard(int $uploadId, int $userId): void
+    {
+        $upload = $this->upload($uploadId);
+
+        if (!$upload || $upload->state !== self::WAITING) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_NOT_WAITING');
+        }
+
+        $now = Factory::getDate()->toSql();
+
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->update($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->set($this->db->quoteName('state') . ' = ' . $this->db->quote(self::REJECTED))
+                ->set($this->db->quoteName('decided_by') . ' = :by')
+                ->set($this->db->quoteName('decided') . ' = :now')
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':by', $userId, ParameterType::INTEGER)
+                ->bind(':now', $now)
+                ->bind(':id', $uploadId, ParameterType::INTEGER)
+        )->execute();
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private function check(string $bytes, ?int $regattaId): CheckResult
+    {
+        $regatta = $regattaId !== null ? (new UploadStore($this->db))->regatta($regattaId) : null;
+        $current = $regatta ? $this->currentFacts((int) $regatta->id) : null;
+
+        return $this->checks->run($bytes, new CheckOptions(
+            maxBytes: max(10, (int) $this->params->get('max_file_kb', 2048)) * 1024,
+            regattaName: $regatta?->name,
+            matchText: $regatta?->match_text,
+            currentRaceCount: $current?->raceCount,
+            currentStatusKind: $current?->status ?: null,
+        ));
+    }
+
+    /** @return list<array{id:int,match_text:string}> */
+    private function matchCandidates(): array
+    {
+        return array_map(
+            static fn (object $r) => ['id' => (int) $r->id, 'match_text' => (string) $r->match_text],
+            $this->regattas()
+        );
+    }
+
+    private function setRegatta(int $uploadId, ?int $regattaId): void
+    {
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->update($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->set($this->db->quoteName('regatta_id') . ' = :regatta')
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':regatta', $regattaId, $regattaId === null ? ParameterType::NULL : ParameterType::INTEGER)
+                ->bind(':id', $uploadId, ParameterType::INTEGER)
+        )->execute();
+    }
+
+    private function moveCurrentToReplaced(int $regattaId, int $slot): void
+    {
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->update($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->set($this->db->quoteName('state') . ' = ' . $this->db->quote(self::REPLACED))
+                ->where($this->db->quoteName('regatta_id') . ' = :regatta')
+                ->where($this->db->quoteName('slot') . ' = :slot')
+                ->where($this->db->quoteName('state') . ' = ' . $this->db->quote(self::CURRENT))
+                ->bind(':regatta', $regattaId, ParameterType::INTEGER)
+                ->bind(':slot', $slot, ParameterType::INTEGER)
+        )->execute();
+    }
+
+    private function makeCurrent(int $uploadId, int $userId): void
+    {
+        $now = Factory::getDate()->toSql();
+
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->update($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->set($this->db->quoteName('state') . ' = ' . $this->db->quote(self::CURRENT))
+                ->set($this->db->quoteName('decided_by') . ' = :by')
+                ->set($this->db->quoteName('decided') . ' = :now')
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':by', $userId, ParameterType::INTEGER)
+                ->bind(':now', $now)
+                ->bind(':id', $uploadId, ParameterType::INTEGER)
+        )->execute();
+    }
+
+    private function latestReplacedId(int $regattaId, int $slot): ?int
+    {
+        $ids = $this->replacedIds($regattaId, $slot);
+
+        return $ids[0] ?? null;
+    }
+
+    /** @return list<int> Replaced versions of a regatta, most recently replaced first. */
+    private function replacedIds(int $regattaId, int $slot): array
+    {
+        return array_map('intval', $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->select($this->db->quoteName('id'))
+                ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->where($this->db->quoteName('regatta_id') . ' = :regatta')
+                ->where($this->db->quoteName('slot') . ' = :slot')
+                ->where($this->db->quoteName('state') . ' = ' . $this->db->quote(self::REPLACED))
+                ->order($this->db->quoteName('decided') . ' DESC, ' . $this->db->quoteName('id') . ' DESC')
+                ->bind(':regatta', $regattaId, ParameterType::INTEGER)
+                ->bind(':slot', $slot, ParameterType::INTEGER)
+        )->loadColumn());
+    }
+
+    private function prune(int $regattaId, int $slot): void
+    {
+        $drop = VersionPruner::idsToDelete($this->replacedIds($regattaId, $slot), max(1, (int) $this->params->get('versions_keep', 5)));
+
+        if ($drop === []) {
+            return;
+        }
+
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->delete($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->whereIn($this->db->quoteName('id'), $drop)
+        )->execute();
+    }
+
+    /** @return list<string> */
+    private function columns(): array
+    {
+        return ['id', 'regatta_id', 'slot', 'state', 'source_type', 'source', 'original_name', 'received', 'sha256', 'size', 'charset', 'template_kind', 'summary', 'warnings', 'decided_by', 'decided', 'content'];
+    }
+
+    private function json(array $data): string
+    {
+        return (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    }
+}

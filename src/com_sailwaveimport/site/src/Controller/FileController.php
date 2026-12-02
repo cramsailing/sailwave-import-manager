@@ -32,6 +32,14 @@ class FileController extends BaseController
         $app   = $this->app;
         $store = new UploadStore(Factory::getContainer()->get(DatabaseInterface::class));
 
+        $previewId = $this->input->getInt('upload');
+
+        if ($previewId > 0) {
+            $this->preview($previewId, $store);
+
+            return;
+        }
+
         $regatta = $store->regatta($this->input->getInt('id'));
         $upload  = $regatta ? $store->findCurrent((int) $regatta->id, max(1, $this->input->getInt('slot', 1))) : null;
 
@@ -45,10 +53,33 @@ class FileController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        $this->send($store, $upload, 'private, max-age=0, must-revalidate');
+    }
+
+    /** People who may post can look at a waiting, live or replaced file before it is public. Rejected files are never shown. */
+    private function preview(int $uploadId, UploadStore $store): void
+    {
+        if (!$this->app->getIdentity()->authorise('sailwaveimport.post', 'com_sailwaveimport')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $upload = $store->uploadForPreview($uploadId);
+
+        if (!$upload) {
+            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        }
+
+        $this->send($store, $upload, 'private, no-store');
+    }
+
+    private function send(UploadStore $store, object $upload, string $cacheControl): void
+    {
+        $app = $this->app;
+
         // The sha256 names the stored file; the script version is part of the tag because it changes the served copy.
         $etag = '"' . substr($upload->sha256, 0, 32) . '-' . substr(md5(ServedCopy::script()), 0, 8) . '"';
 
-        $app->setHeader('Cache-Control', 'private, max-age=0, must-revalidate', true);
+        $app->setHeader('Cache-Control', $cacheControl, true);
         $app->setHeader('ETag', $etag, true);
 
         if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {

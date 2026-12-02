@@ -17,6 +17,19 @@ use Joomla\CMS\Uri\Uri;
 
 final class Gate
 {
+    public const POST = 'sailwaveimport.post';
+
+    /** Only people with the posting permission may use the screens that publish. */
+    public static function requirePost(CMSApplicationInterface $app): void
+    {
+        self::enforce($app, $app->getIdentity()->authorise(self::POST, 'com_sailwaveimport'));
+    }
+
+    public static function canManage(CMSApplicationInterface $app): bool
+    {
+        return $app->getIdentity()->authorise('sailwaveimport.manage', 'com_sailwaveimport');
+    }
+
     /** Guests are sent to log in; people already logged in without the right access are refused. */
     public static function enforce(CMSApplicationInterface $app, bool $allowed): void
     {

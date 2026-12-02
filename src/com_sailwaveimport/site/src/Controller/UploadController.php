@@ -1,0 +1,138 @@
+<?php
+
+/**
+ * @package     Sailwave Import Manager
+ * @copyright   (C) 2026 Sailwave Import Manager contributors
+ * @license     GNU General Public License version 2 or later
+ */
+
+namespace SailwaveImportManager\Component\SailwaveImport\Site\Controller;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Router\Route;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\IngestResult;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\UploadService;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
+
+\defined('_JEXEC') or die;
+
+/** The actions behind the Post Results screens. Every one needs a valid token and the posting permission. */
+class UploadController extends BaseController
+{
+    private function guard(): UploadService
+    {
+        $this->checkToken();
+        Gate::requirePost($this->app);
+
+        return Services::uploads();
+    }
+
+    private function postUrl(): string
+    {
+        return Route::_('index.php?option=com_sailwaveimport&view=post', false);
+    }
+
+    private function reviewUrl(int $id): string
+    {
+        return Route::_('index.php?option=com_sailwaveimport&view=review&id=' . $id, false);
+    }
+
+    /** The upload form. */
+    public function save(): void
+    {
+        $service = $this->guard();
+        $user    = $this->app->getIdentity();
+        $back    = Route::_('index.php?option=com_sailwaveimport&view=upload', false);
+
+        if ($service->rateLimited((int) $user->id)) {
+            $this->setRedirect($back, Text::_('COM_SAILWAVEIMPORT_ERROR_RATE_LIMIT'), 'error');
+
+            return;
+        }
+
+        $file = $this->input->files->get('file', [], 'raw');
+
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $file['tmp_name'])) {
+            $this->setRedirect($back, Text::_('COM_SAILWAVEIMPORT_ERROR_NO_FILE'), 'error');
+
+            return;
+        }
+
+        // Read the file as data only. It is never moved into a web-reachable folder or run.
+        $limit = max(10, (int) \Joomla\CMS\Component\ComponentHelper::getParams('com_sailwaveimport')->get('max_file_kb', 2048)) * 1024;
+        $bytes = (string) file_get_contents((string) $file['tmp_name'], false, null, 0, $limit + 1);
+
+        $regattaId = $this->input->getInt('regatta_id') ?: null;
+        $result    = $service->ingest($bytes, 'form', (string) $user->id, (string) ($file['name'] ?? ''), $regattaId);
+
+        if ($result->outcome === IngestResult::REJECTED) {
+            $reasons = array_map(static fn ($f) => Text::sprintf($f->message, ...$f->params), $result->findings);
+            $this->setRedirect($back, Text::sprintf('COM_SAILWAVEIMPORT_REJECTED', implode(' ', $reasons)), 'error');
+
+            return;
+        }
+
+        if ($result->outcome === IngestResult::DUPLICATE) {
+            $this->setRedirect($this->reviewUrl($result->uploadId), Text::_('COM_SAILWAVEIMPORT_DUPLICATE'), 'notice');
+
+            return;
+        }
+
+        $this->setRedirect($this->reviewUrl($result->uploadId), Text::_('COM_SAILWAVEIMPORT_RECEIVED'), 'message');
+    }
+
+    public function assign(): void
+    {
+        $service = $this->guard();
+        $id      = $this->input->getInt('id');
+
+        $this->run(fn () => $service->assign($id, $this->input->getInt('regatta_id') ?: null), $this->reviewUrl($id), null);
+    }
+
+    public function publish(): void
+    {
+        $service = $this->guard();
+        $id      = $this->input->getInt('id');
+
+        $this->run(
+            fn () => $service->publish($id, (int) $this->app->getIdentity()->id, $this->input->getInt('regatta_id') ?: null, $this->input->getInt('acknowledge') === 1),
+            $this->postUrl(),
+            'COM_SAILWAVEIMPORT_PUBLISHED',
+            $this->reviewUrl($id)
+        );
+    }
+
+    public function discard(): void
+    {
+        $service = $this->guard();
+
+        $this->run(fn () => $service->discard($this->input->getInt('id'), (int) $this->app->getIdentity()->id), $this->postUrl(), 'COM_SAILWAVEIMPORT_DISCARDED');
+    }
+
+    public function restore(): void
+    {
+        $service = $this->guard();
+
+        $this->run(
+            fn () => $service->restore($this->input->getInt('id'), (int) $this->app->getIdentity()->id, Gate::canManage($this->app)),
+            $this->postUrl(),
+            'COM_SAILWAVEIMPORT_RESTORED'
+        );
+    }
+
+    /** Runs an action; a DomainException's language key is shown to the person. */
+    private function run(callable $action, string $okUrl, ?string $okMessage, ?string $failUrl = null): void
+    {
+        try {
+            $action();
+        } catch (\DomainException $e) {
+            $this->setRedirect($failUrl ?? $okUrl, Text::_($e->getMessage()), 'error');
+
+            return;
+        }
+
+        $this->setRedirect($okUrl, $okMessage ? Text::_($okMessage) : '', 'message');
+    }
+}
