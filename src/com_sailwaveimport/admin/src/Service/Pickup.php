@@ -33,7 +33,7 @@ final class Pickup
     public function run(?int $now = null): array
     {
         $now    = $now ?? time();
-        $report = ['configured' => 1, 'taken' => 0, 'waiting' => 0, 'rejected' => 0, 'duplicates' => 0, 'still_arriving' => 0, 'errors' => 0, 'purged_rows' => 0, 'purged_files' => 0, 'problem' => null];
+        $report = ['configured' => 1, 'taken' => 0, 'waiting' => 0, 'auto_posted' => 0, 'rejected' => 0, 'duplicates' => 0, 'still_arriving' => 0, 'errors' => 0, 'purged_rows' => 0, 'purged_files' => 0, 'problem' => null];
         $inbox  = trim((string) $this->params->get('inbox_path', ''));
 
         if ($inbox === '') {
@@ -103,8 +103,16 @@ final class Pickup
     /** @param array<string,int|string|null> $report */
     private function arrived(IngestResult $result, array &$report): void
     {
+        // Automatic posting is for files that came by FTP; a person using the form is looking at it already.
+        if ($this->uploads->autoPublish($result->uploadId)) {
+            $report['auto_posted']++;
+            $this->notifier->posted($result->uploadId, 'automatic', '');
+
+            return;
+        }
+
         $report['waiting']++;
-        $this->notifier->arrived($result->uploadId);
+        $this->notifier->arrived($result->uploadId, (int) $this->params->get('auto_post', 0) === 1);
     }
 
     /** @param array<string,int|string|null> $report */

@@ -32,9 +32,9 @@ final class Notifier
     {
     }
 
-    public function arrived(int $uploadId): void
+    public function arrived(int $uploadId, bool $autoWasOn = false): void
     {
-        $this->guard(function () use ($uploadId) {
+        $this->guard(function () use ($uploadId, $autoWasOn) {
             $u = $this->load($uploadId);
 
             if (!$u) {
@@ -50,6 +50,7 @@ final class Notifier
                 'event'        => trim(($summary['event'] ?? '') . (($summary['venue'] ?? '') !== '' ? ' - ' . $summary['venue'] : '')),
                 'statusLine'   => $this->statusLine($summary),
                 'raceCount'    => $summary['raceCount'] ?? 0,
+                'autoHeld'     => $autoWasOn,
                 'notes'        => $this->findings((string) $u->warnings, ['warn', 'hold', 'info']),
                 'reviewUrl'    => $this->url('index.php?option=com_sailwaveimport&view=review&id=' . $uploadId),
             ]);
@@ -77,7 +78,7 @@ final class Notifier
         });
     }
 
-    /** @param string $action 'published' or 'restored' */
+    /** @param string $action 'published', 'restored' or 'automatic' */
     public function posted(int $uploadId, string $action, string $byName): void
     {
         $this->guard(function () use ($uploadId, $action, $byName) {

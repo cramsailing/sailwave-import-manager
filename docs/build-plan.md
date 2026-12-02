@@ -47,7 +47,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 3 | Raw endpoint and frame page with height, width and link scripts (**done**: `dev/smoke-step3.sh`, plus the browser checks below) | Isolation, highlights, race links, phone-width pan verified in the browser |
 | 4 | Upload form, Post Results screen, publish, replace, restore (**done**: `dev/smoke-step4.sh`, 38 checks as non-administrator accounts) | Full flow as a non-administrator account |
 | 5 | Inbox scanner, scheduler task, CLI, emails (**done**: `dev/smoke-step5.sh`, 17 checks) | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
-| 6 | Automatic mode and holds | Auto posts only on clean match; fewer races and final-to-provisional are held |
+| 6 | Automatic mode and holds (**done**: `dev/smoke-step6.sh`) | Auto posts only on clean match; fewer races and final-to-provisional are held |
 | 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip | Docs cover setup from scratch |
 | 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist | Brief's test list all ticked |
 
@@ -97,3 +97,11 @@ Notes for later steps:
 - **Emails.** Arrival (to the configured groups and extra addresses, duplicates removed), rejection (FTP only; a person using the form sees the reason at once), and "posted" with the undo link (from the form's publish and restore). A mail failure is logged and never stops the work.
 - **Size limit.** The pickup reads at most the limit plus one byte, so an oversize file is rejected without loading it.
 - **Not yet.** Automatic posting, and the hold rules that go with it, are step 6. The "posted" email is sent for confirmed publishes now and will cover automatic ones then.
+
+## Step 6 decisions and notes
+
+- **Automatic posting is for files that arrive by FTP.** A person using the form is looking at the review page anyway, so the form never posts by itself.
+- **What counts as clean.** The file is not rejected, is matched to a published regatta by the matcher (not chosen by anyone), and has no warning and no hold. Holds are fewer races than the live version, and final turning provisional. A blog-template file has no event to match, so it stays unassigned and waits.
+- **The checks run again on the stored bytes** inside `UploadService::autoPublish()`, which also reads the option itself, so no caller can post by mistake with the option off.
+- **Recorded as automatic** with `decided_by` 0. The "posted" email says it was automatic and carries the Post Results link for the undo. A file held in automatic mode gets an arrival email that says automatic posting is on but a person is needed, with the reasons.
+- **Undo.** Putting the old one back works as in step 4 (latest replacement). **Gap:** if an automatic post is the *first* version for a regatta there is nothing to put back; a manager would unpublish the regatta. A "take down" action can be added if the club wants one.

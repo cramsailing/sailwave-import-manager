@@ -47,6 +47,11 @@ final class NotificationBuilder
             $lines[] = $t('COM_SAILWAVEIMPORT_MAIL_STATUS', (string) $f['statusLine'], (string) (int) ($f['raceCount'] ?? 0));
         }
 
+        if (!empty($f['autoHeld'])) {
+            $lines[] = '';
+            $lines[] = $t('COM_SAILWAVEIMPORT_MAIL_AUTO_HELD');
+        }
+
         $lines = array_merge($lines, $this->notes($f), ['', $t('COM_SAILWAVEIMPORT_MAIL_CHECK_LINK'), (string) $f['reviewUrl'], '', $t('COM_SAILWAVEIMPORT_MAIL_NOTHING_PUBLIC')]);
 
         return ['subject' => $t('COM_SAILWAVEIMPORT_MAIL_ARRIVED_SUBJECT', $label), 'body' => implode("\n", $lines)];
@@ -87,7 +92,11 @@ final class NotificationBuilder
     public function posted(array $f): array
     {
         $t      = $this->t;
-        $suffix = $f['action'] === 'restored' ? 'RESTORED' : 'PUBLISHED';
+        $suffix = match ($f['action']) {
+            'restored'  => 'RESTORED',
+            'automatic' => 'AUTOMATIC',
+            default     => 'PUBLISHED',
+        };
         $lines  = [
             $t('COM_SAILWAVEIMPORT_MAIL_POSTED_INTRO_' . $suffix, (string) $f['regattaName'], (string) $f['byName']),
         ];

@@ -293,13 +293,54 @@ final class UploadService
             throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_WARNINGS_NOT_ACKNOWLEDGED');
         }
 
+        $this->goLive($uploadId, $regattaId, (int) $upload->slot, $userId);
+    }
+
+    /**
+     * Automatic posting, for a file that has just arrived. Does nothing unless the option is on, the file
+     * is waiting and already matched to a regatta, and every check is clean: no warning, no hold (fewer
+     * races, final turning provisional), no rejection. Anything doubtful is left for a person.
+     *
+     * The checks run on the stored bytes here, as they do for a person's publish. A file posted this way
+     * is recorded with decided_by 0.
+     *
+     * @return bool True when the file went live.
+     */
+    public function autoPublish(int $uploadId): bool
+    {
+        if ((int) $this->params->get('auto_post', 0) !== 1) {
+            return false;
+        }
+
+        $upload = $this->upload($uploadId);
+
+        if (!$upload || $upload->state !== self::WAITING || $upload->regatta_id === null) {
+            return false;
+        }
+
+        $regattaId = (int) $upload->regatta_id;
+        $regatta   = (new UploadStore($this->db))->regatta($regattaId);
+        $result    = $this->checkStored($uploadId, $regattaId);
+
+        // regatta() only returns published regattas, so an unpublished one is never posted to automatically.
+        if (!$regatta || $result === null || !$result->isClean()) {
+            return false;
+        }
+
+        $this->goLive($uploadId, $regattaId, (int) $upload->slot, 0);
+
+        return true;
+    }
+
+    private function goLive(int $uploadId, int $regattaId, int $slot, int $userId): void
+    {
         $this->db->transactionStart();
 
         try {
             $this->setRegatta($uploadId, $regattaId);
-            $this->moveCurrentToReplaced($regattaId, (int) $upload->slot);
+            $this->moveCurrentToReplaced($regattaId, $slot);
             $this->makeCurrent($uploadId, $userId);
-            $this->prune($regattaId, (int) $upload->slot);
+            $this->prune($regattaId, $slot);
             $this->db->transactionCommit();
         } catch (\Throwable $e) {
             $this->db->transactionRollback();
