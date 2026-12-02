@@ -48,7 +48,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 4 | Upload form, Post Results screen, publish, replace, restore (**done**: `dev/smoke-step4.sh`, 38 checks as non-administrator accounts) | Full flow as a non-administrator account |
 | 5 | Inbox scanner, scheduler task, CLI, emails (**done**: `dev/smoke-step5.sh`, 17 checks) | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
 | 6 | Automatic mode and holds (**done**: `dev/smoke-step6.sh`) | Auto posts only on clean match; fewer races and final-to-provisional are held |
-| 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip | Docs cover setup from scratch |
+| 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip (**done**) | Docs cover setup from scratch |
 | 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist | Brief's test list all ticked |
 
 Steps 0 to 7 need no club site. Fixtures are synthetic, written from the documented structure. Real Sailwave files stay private test input.
@@ -105,3 +105,10 @@ Notes for later steps:
 - **The checks run again on the stored bytes** inside `UploadService::autoPublish()`, which also reads the option itself, so no caller can post by mistake with the option off.
 - **Recorded as automatic** with `decided_by` 0. The "posted" email says it was automatic and carries the Post Results link for the undo. A file held in automatic mode gets an arrival email that says automatic posting is on but a person is needed, with the reasons.
 - **Undo.** Putting the old one back works as in step 4 (latest replacement). **Gap:** if an automatic post is the *first* version for a regatta there is nothing to put back; a manager would unpublish the regatta. A "take down" action can be added if the club wants one.
+
+## Step 7 notes
+
+- **Season rollover** was built with step 3 (`SeasonPolicy`, unit-tested, and checked in `dev/smoke-step3.sh`: a later season published makes the earlier one members-only, and it is public again when it is the newest). Nothing new was needed.
+- **Docs**: [install and set up](install.md), [FTP setup for Sailwave](ftp-setup.md) with the error table, and the [scorer's checklist](scorer-checklist.md). They use `example.org` only.
+- **Release**: `scripts/release.sh` names the zip with the version, checks that all three manifests agree, and writes a SHA-256 file. CI uploads both. The zip was installed on a fresh local site and the step 1, 3, 4, 5 and 6 checks run against it.
+- **Not yet checked on a real site**: that the three menu items give the friendly addresses the docs describe (the local checks used the component's direct addresses), and the real-FTPS, CDN and second-PC items, which are step 8.

@@ -10,8 +10,8 @@ jobs:
           php-version: '8.3'
       - run: composer install --no-progress
       - run: vendor/bin/phpunit
-      - run: ./scripts/build.sh
+      - run: ./scripts/release.sh
       - uses: actions/upload-artifact@v4
         with:
           name: pkg_sailwaveimport
-          path: build/pkg_sailwaveimport.zip
+          path: build/pkg_sailwaveimport-*

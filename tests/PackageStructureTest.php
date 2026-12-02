@@ -55,4 +55,24 @@ final class PackageStructureTest extends TestCase
             'component' => ['/src/com_sailwaveimport/sailwaveimport.xml', '/src/com_sailwaveimport'],
         ];
     }
+
+    public function testAllThreeManifestsShareOneVersion(): void
+    {
+        $versions = array_map(
+            static fn (string $f) => (string) simplexml_load_file(self::ROOT . '/src/' . $f)->version,
+            ['pkg_sailwaveimport.xml', 'com_sailwaveimport/sailwaveimport.xml', 'plg_task_sailwaveimport/sailwaveimport.xml']
+        );
+
+        $this->assertCount(1, array_unique($versions), implode(', ', $versions));
+        $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $versions[0]);
+    }
+
+    public function testPackageScriptFileIsDeclaredAndShipped(): void
+    {
+        $xml = simplexml_load_file(self::ROOT . '/src/pkg_sailwaveimport.xml');
+
+        $this->assertSame('pkg_script.php', (string) $xml->scriptfile);
+        $this->assertFileExists(self::ROOT . '/src/pkg_script.php');
+        $this->assertStringContainsString('pkg_script.php', (string) file_get_contents(self::ROOT . '/scripts/build.sh'));
+    }
 }

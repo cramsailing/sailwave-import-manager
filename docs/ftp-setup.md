@@ -1,0 +1,35 @@
+# FTP setup for Sailwave
+
+For the scorer, once per scoring PC. Sailwave keeps its FTP settings on the PC, not in the series file, so a second PC needs the same steps.
+
+## What to ask the website person for
+
+- Server name (for example `ftp.example.org`)
+- User name and password for your sender account
+- Whether to use secure FTP, and the port
+
+## Steps
+
+1. In Sailwave choose **Publish**.
+2. Choose a **full-page template: Results or Results V2.** Do not use "Results for a blog": the site cannot confirm the event from it.
+3. Choose to publish by **FTP** and enter the server, user name and password.
+4. **Port.** For plain FTP leave it at 21. For secure FTP (explicit FTPS), enter the real port **plus 10000**: if the host's port is 21, enter 10021.
+5. Leave the folder empty unless told otherwise. Publish.
+6. Wait for the email "Results are waiting" or ask the person who confirms to look at **Post Results**. Nothing is public until they confirm (unless the club has switched on automatic posting).
+
+Sending the same file name again replaces the earlier copy in the inbox. That is fine: the site keeps every version it has taken.
+
+## If Sailwave shows an error
+
+| Message | What it means | What to do |
+|---|---|---|
+| Connection refused | Wrong port | Check the port. For secure FTP add 10000 to the host's port |
+| Hostname could not be resolved | Wrong server name, or the PC has no internet | Check the spelling and the connection |
+| Unable to authenticate the specified user | Wrong user name or password (Sailwave does not say which) | Retype both. Passwords are case sensitive |
+
+## If there is no error but nothing arrives
+
+- Wait a few minutes: a file is only picked up once it has not changed for a minute or so.
+- A login that works but cannot write is not reported clearly by Sailwave. If no "waiting" email arrives in about ten minutes, tell the website person.
+- An email "A results file was not accepted" means the file was received but is not a Sailwave results page (for example a page saved from a browser). Publish again with Results or Results V2.
+- The same file sent twice produces one entry only. If you changed nothing, there is nothing new to confirm.
