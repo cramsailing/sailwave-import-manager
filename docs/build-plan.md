@@ -43,7 +43,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 |---|---|---|
 | 0 | Docker dev environment, package skeleton, CI that builds the zip and runs PHPUnit | Package installs on a fresh local Joomla 6 |
 | 1 | Data model, options screen, ACL, regatta admin (**done**, checked by `dev/smoke-step1.sh`) | Options save; regatta list editable by the right group only |
-| 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files | Unit tests accept the three templates and reject others |
+| 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files (**done**; also run once over real private files, nothing copied) | Unit tests accept the three templates and reject others |
 | 3 | Raw endpoint and frame page with height, width and link scripts | Isolation, highlights, race links, phone-width pan verified in the browser |
 | 4 | Upload form, Post Results screen, publish, replace, restore | Full flow as a non-administrator account |
 | 5 | Inbox scanner, scheduler task, CLI, emails | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
