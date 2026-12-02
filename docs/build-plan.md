@@ -46,7 +46,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files (**done**; also run once over real private files, nothing copied) | Unit tests accept the three templates and reject others |
 | 3 | Raw endpoint and frame page with height, width and link scripts (**done**: `dev/smoke-step3.sh`, plus the browser checks below) | Isolation, highlights, race links, phone-width pan verified in the browser |
 | 4 | Upload form, Post Results screen, publish, replace, restore (**done**: `dev/smoke-step4.sh`, 38 checks as non-administrator accounts) | Full flow as a non-administrator account |
-| 5 | Inbox scanner, scheduler task, CLI, emails | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
+| 5 | Inbox scanner, scheduler task, CLI, emails (**done**: `dev/smoke-step5.sh`, 17 checks) | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
 | 6 | Automatic mode and holds | Auto posts only on clean match; fewer races and final-to-provisional are held |
 | 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip | Docs cover setup from scratch |
 | 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist | Brief's test list all ticked |
@@ -87,3 +87,13 @@ Notes for later steps:
 - **Emails are not sent yet.** Arrival, rejection and posting emails with the one-click undo belong to step 5, with the pickup.
 - **Tests now run on PHP 8.3** (`scripts/test.sh`, or `scripts/test.sh 8.5`). The parser double-decoded accented letters on 8.3 while passing on 8.5, because libxml re-read the file's charset declaration. Found by the review screen showing a doubled accent; fixed by dropping the declaration from the decoded working copy, and the existing charset test now guards it on the supported version.
 - A live version stored without a summary is read from its file for the "this replaces" line, not shown as zero races.
+
+## Step 5 decisions and notes
+
+- **One service, two ways to run it.** `Pickup` is called by the scheduler task. The command-line route is Joomla's own `scheduler:run` (`php cli/joomla.php scheduler:run --id=<task id> --live-site=https://example.org`), so a server cron job runs the same task and the same code. No separate command to keep in step.
+- **`--live-site` matters for cron.** Emails from the command line need to know the site address. Pass `--live-site` in the cron line (or set it in the site's configuration). Without it the console falls back to a placeholder address and the links in emails are wrong. This goes in the install notes.
+- **Install.** A first install enables the plugin and adds one task, every 5 minutes. An upgrade changes neither, so a site that switched the task off or changed the interval keeps its choice.
+- **What a run does.** Scans each account folder; skips links, dot-names, sub-folders and loose files; leaves a file changed within the wait time (`stability_seconds`, at least 10) for the next run; sends each other file through `UploadService::ingest()`; then moves it to `.taken/<account>/` in the inbox root (not visible to an FTP account). A move that fails leaves the file, and the next run sees it as a duplicate. Taken files older than the retention option are deleted, as are waiting and rejected rows.
+- **Emails.** Arrival (to the configured groups and extra addresses, duplicates removed), rejection (FTP only; a person using the form sees the reason at once), and "posted" with the undo link (from the form's publish and restore). A mail failure is logged and never stops the work.
+- **Size limit.** The pickup reads at most the limit plus one byte, so an oversize file is rejected without loading it.
+- **Not yet.** Automatic posting, and the hold rules that go with it, are step 6. The "posted" email is sent for confirmed publishes now and will cover automatic ones then.

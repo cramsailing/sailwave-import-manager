@@ -11,6 +11,7 @@ Needs Docker. Nothing here touches a real site.
 ./dev/smoke-step1.sh    # functional checks against the local site (creates test data there)
 ./dev/smoke-step3.sh    # public pages and the sandboxed file endpoint
 ./dev/smoke-step4.sh    # posting flow as non-administrator accounts
+./dev/smoke-step5.sh    # inbox pickup and emails (uses dev/inbox and the mail catcher)
 ./dev/down.sh           # stop and wipe the local site
 ```
 

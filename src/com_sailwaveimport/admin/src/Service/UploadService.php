@@ -135,6 +135,22 @@ final class UploadService
         return $count >= $limit;
     }
 
+    /** Removes waiting and rejected files older than the retention period. Live and earlier versions are never touched. */
+    public function purgeOld(int $days): int
+    {
+        $before = Factory::getDate('-' . max(1, $days) . ' days')->toSql();
+
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->delete($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->whereIn($this->db->quoteName('state'), [self::WAITING, self::REJECTED], ParameterType::STRING)
+                ->where($this->db->quoteName('received') . ' < :before')
+                ->bind(':before', $before)
+        )->execute();
+
+        return (int) $this->db->getAffectedRows();
+    }
+
     // ----------------------------------------------------------------- review
 
     /** Runs the checks on a stored file, against the regatta it is (or would be) assigned to. */

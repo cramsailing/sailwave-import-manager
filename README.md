@@ -2,7 +2,7 @@
 
 A Joomla extension that gets a sailing club's [Sailwave](https://www.sailwave.com) results onto its website exactly as Sailwave made them, without copying, pasting or editing HTML.
 
-**Status: early build (step 0 of [`docs/build-plan.md`](docs/build-plan.md)).** The package installs on Joomla 6 but does nothing useful yet. The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md).
+**Status: in build (step 5 of 8 done, see [`docs/build-plan.md`](docs/build-plan.md)).** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Automatic posting, docs and the release zip are still to come. The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md).
 
 ## The idea
 

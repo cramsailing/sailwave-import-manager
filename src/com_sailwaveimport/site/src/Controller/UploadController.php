@@ -80,6 +80,7 @@ class UploadController extends BaseController
             return;
         }
 
+        Services::notifier()->arrived($result->uploadId);
         $this->setRedirect($this->reviewUrl($result->uploadId), Text::_('COM_SAILWAVEIMPORT_RECEIVED'), 'message');
     }
 
@@ -97,7 +98,10 @@ class UploadController extends BaseController
         $id      = $this->input->getInt('id');
 
         $this->run(
-            fn () => $service->publish($id, (int) $this->app->getIdentity()->id, $this->input->getInt('regatta_id') ?: null, $this->input->getInt('acknowledge') === 1),
+            function () use ($service, $id) {
+                $service->publish($id, (int) $this->app->getIdentity()->id, $this->input->getInt('regatta_id') ?: null, $this->input->getInt('acknowledge') === 1);
+                Services::notifier()->posted($id, 'published', (string) $this->app->getIdentity()->name);
+            },
             $this->postUrl(),
             'COM_SAILWAVEIMPORT_PUBLISHED',
             $this->reviewUrl($id)
@@ -115,8 +119,13 @@ class UploadController extends BaseController
     {
         $service = $this->guard();
 
+        $id = $this->input->getInt('id');
+
         $this->run(
-            fn () => $service->restore($this->input->getInt('id'), (int) $this->app->getIdentity()->id, Gate::canManage($this->app)),
+            function () use ($service, $id) {
+                $service->restore($id, (int) $this->app->getIdentity()->id, Gate::canManage($this->app));
+                Services::notifier()->posted($id, 'restored', (string) $this->app->getIdentity()->name);
+            },
             $this->postUrl(),
             'COM_SAILWAVEIMPORT_RESTORED'
         );

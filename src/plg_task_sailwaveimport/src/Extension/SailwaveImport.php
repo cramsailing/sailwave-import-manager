@@ -13,6 +13,7 @@ use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
 use Joomla\Component\Scheduler\Administrator\Task\Status as TaskStatus;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
 use Joomla\Event\SubscriberInterface;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\PickupFactory;
 
 \defined('_JEXEC') or die;
 
@@ -37,9 +38,13 @@ final class SailwaveImport extends CMSPlugin implements SubscriberInterface
         ];
     }
 
-    /** Placeholder until step 5: the pickup service is not built yet. */
+    /** Runs one pickup. Trouble with the inbox is a failed run so it shows in the task list. */
     protected function pickup(ExecuteTaskEvent $event): int
     {
-        return TaskStatus::OK;
+        $report = PickupFactory::create()->run();
+
+        $this->logTask(json_encode($report), 'info');
+
+        return $report['problem'] !== null || $report['errors'] > 0 ? TaskStatus::KNOWN_ROUTINE_FAILURE : TaskStatus::OK;
     }
 }
