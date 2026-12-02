@@ -17,7 +17,8 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 
 - `regattas`: id, season, name, date, alias, match_text, state.
 - `uploads`: id, regatta_id (nullable until assigned), slot, source (ftp account folder or user id), received_at, sha256, size, charset, content (blob), state (waiting, current, replaced, rejected), summary JSON (event, venue, fleets, race count, final or provisional, as-of text), warnings JSON, template kind (V2, Results, blog).
-- Unique on (regatta_id, slot, sha256) so an identical re-send is not stored twice.
+- Indexed on sha256 (not unique): the pickup service looks a fingerprint up before storing, so an identical re-send is not stored twice, while a deliberate restore of an older identical file stays possible.
+- Regattas use the standard `published` column (1 published, 0 unpublished, -2 trashed). The season and address word lock once a file has been posted for the regatta. A regatta with files cannot be deleted.
 - A single "current" upload per (regatta, slot), enforced in the service.
 
 ## Components
@@ -41,7 +42,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | Step | Deliverable | Done when |
 |---|---|---|
 | 0 | Docker dev environment, package skeleton, CI that builds the zip and runs PHPUnit | Package installs on a fresh local Joomla 6 |
-| 1 | Data model, options screen, ACL, regatta admin | Options save; regatta list editable by the right group only |
+| 1 | Data model, options screen, ACL, regatta admin (**done**, checked by `dev/smoke-step1.sh`) | Options save; regatta list editable by the right group only |
 | 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files | Unit tests accept the three templates and reject others |
 | 3 | Raw endpoint and frame page with height, width and link scripts | Isolation, highlights, race links, phone-width pan verified in the browser |
 | 4 | Upload form, Post Results screen, publish, replace, restore | Full flow as a non-administrator account |

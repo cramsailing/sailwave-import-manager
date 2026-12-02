@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<config>
-	<fieldset name="component" label="COM_SAILWAVEIMPORT_CONFIG_GENERAL" description="COM_SAILWAVEIMPORT_CONFIG_GENERAL_DESC">
-		<!-- Real options arrive with step 1. -->
+<config addruleprefix="SailwaveImportManager\Component\SailwaveImport\Administrator\Rule">
+	<fieldset name="inbox" label="COM_SAILWAVEIMPORT_CONFIG_INBOX" description="COM_SAILWAVEIMPORT_CONFIG_INBOX_DESC">
+		<field name="inbox_path" type="text" label="COM_SAILWAVEIMPORT_CONFIG_INBOX_PATH" description="COM_SAILWAVEIMPORT_CONFIG_INBOX_PATH_DESC" default="" validate="inboxpath" size="60" />
+		<field name="stability_seconds" type="number" label="COM_SAILWAVEIMPORT_CONFIG_STABILITY" description="COM_SAILWAVEIMPORT_CONFIG_STABILITY_DESC" default="60" min="10" max="3600" filter="integer" validate="number" />
+		<field name="max_file_kb" type="number" label="COM_SAILWAVEIMPORT_CONFIG_MAX_FILE" description="COM_SAILWAVEIMPORT_CONFIG_MAX_FILE_DESC" default="2048" min="10" max="20480" filter="integer" validate="number" />
+		<field name="retention_days" type="number" label="COM_SAILWAVEIMPORT_CONFIG_RETENTION" description="COM_SAILWAVEIMPORT_CONFIG_RETENTION_DESC" default="30" min="1" max="3650" filter="integer" validate="number" />
+	</fieldset>
+	<fieldset name="posting" label="COM_SAILWAVEIMPORT_CONFIG_POSTING" description="COM_SAILWAVEIMPORT_CONFIG_POSTING_DESC">
+		<field name="auto_post" type="radio" layout="joomla.form.field.radio.switcher" label="COM_SAILWAVEIMPORT_CONFIG_AUTO_POST" description="COM_SAILWAVEIMPORT_CONFIG_AUTO_POST_DESC" default="0" filter="integer">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+		<field name="versions_keep" type="number" label="COM_SAILWAVEIMPORT_CONFIG_VERSIONS" description="COM_SAILWAVEIMPORT_CONFIG_VERSIONS_DESC" default="5" min="1" max="100" filter="integer" validate="number" />
+		<field name="form_rate_limit" type="number" label="COM_SAILWAVEIMPORT_CONFIG_RATE" description="COM_SAILWAVEIMPORT_CONFIG_RATE_DESC" default="10" min="1" max="1000" filter="integer" validate="number" />
+	</fieldset>
+	<fieldset name="notifications" label="COM_SAILWAVEIMPORT_CONFIG_NOTIFY" description="COM_SAILWAVEIMPORT_CONFIG_NOTIFY_DESC">
+		<field name="notify_groups" type="usergrouplist" multiple="true" label="COM_SAILWAVEIMPORT_CONFIG_NOTIFY_GROUPS" description="COM_SAILWAVEIMPORT_CONFIG_NOTIFY_GROUPS_DESC" layout="joomla.form.field.list-fancy-select" />
+		<field name="notify_emails" type="textarea" rows="4" cols="40" label="COM_SAILWAVEIMPORT_CONFIG_NOTIFY_EMAILS" description="COM_SAILWAVEIMPORT_CONFIG_NOTIFY_EMAILS_DESC" default="" filter="string" />
+	</fieldset>
+	<fieldset name="seasons" label="COM_SAILWAVEIMPORT_CONFIG_SEASONS" description="COM_SAILWAVEIMPORT_CONFIG_SEASONS_DESC">
+		<field name="current_season" type="number" label="COM_SAILWAVEIMPORT_CONFIG_CURRENT_SEASON" description="COM_SAILWAVEIMPORT_CONFIG_CURRENT_SEASON_DESC" default="0" min="0" max="2200" filter="integer" validate="number" />
+		<field name="earlier_access" type="accesslevel" label="COM_SAILWAVEIMPORT_CONFIG_EARLIER_ACCESS" description="COM_SAILWAVEIMPORT_CONFIG_EARLIER_ACCESS_DESC" default="2" filter="integer" />
 	</fieldset>
 	<fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
 		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" validate="rules" filter="rules" component="com_sailwaveimport" section="component" />

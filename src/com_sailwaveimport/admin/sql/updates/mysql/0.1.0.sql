@@ -1,0 +1,1 @@
+-- Initial schema is created by install.mysql.utf8.sql. This file marks schema version 0.1.0.

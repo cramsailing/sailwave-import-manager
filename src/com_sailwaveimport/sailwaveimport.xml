@@ -8,15 +8,35 @@
 	<version>0.1.0</version>
 	<description>COM_SAILWAVEIMPORT_XML_DESCRIPTION</description>
 	<namespace path="src">SailwaveImportManager\Component\SailwaveImport</namespace>
+	<install>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+		</sql>
+	</install>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+	<update>
+		<schemas>
+			<schemapath type="mysql">sql/updates/mysql</schemapath>
+		</schemas>
+	</update>
 	<files folder="site">
 		<folder>src</folder>
 	</files>
 	<administration>
-		<menu>COM_SAILWAVEIMPORT</menu>
+		<menu link="option=com_sailwaveimport">COM_SAILWAVEIMPORT</menu>
+		<submenu>
+			<menu link="option=com_sailwaveimport&amp;view=regattas">COM_SAILWAVEIMPORT_REGATTAS_TITLE</menu>
+		</submenu>
 		<files folder="admin">
 			<filename>access.xml</filename>
 			<filename>config.xml</filename>
+			<folder>forms</folder>
 			<folder>services</folder>
+			<folder>sql</folder>
 			<folder>src</folder>
 			<folder>tmpl</folder>
 		</files>

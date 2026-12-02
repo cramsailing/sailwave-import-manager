@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fieldset name="details">
+		<field name="id" type="hidden" default="0" readonly="true" />
+		<field name="name" type="text" label="COM_SAILWAVEIMPORT_FIELD_NAME" description="COM_SAILWAVEIMPORT_FIELD_NAME_DESC" required="true" maxlength="255" size="60" />
+		<field name="season" type="number" label="COM_SAILWAVEIMPORT_FIELD_SEASON" description="COM_SAILWAVEIMPORT_FIELD_SEASON_DESC" min="1990" max="2200" filter="integer" validate="number" />
+		<field name="regatta_date" type="calendar" label="COM_SAILWAVEIMPORT_FIELD_DATE" description="COM_SAILWAVEIMPORT_FIELD_DATE_DESC" required="true" format="%Y-%m-%d" translateformat="true" showtime="false" filter="none" />
+		<field name="alias" type="text" label="COM_SAILWAVEIMPORT_FIELD_ALIAS" description="COM_SAILWAVEIMPORT_FIELD_ALIAS_DESC" maxlength="100" hint="COM_SAILWAVEIMPORT_FIELD_ALIAS_HINT" />
+		<field name="match_text" type="text" label="COM_SAILWAVEIMPORT_FIELD_MATCH" description="COM_SAILWAVEIMPORT_FIELD_MATCH_DESC" maxlength="255" size="60" />
+		<field name="published" type="list" label="JSTATUS" default="1" validate="options">
+			<option value="1">JPUBLISHED</option>
+			<option value="0">JUNPUBLISHED</option>
+		</field>
+	</fieldset>
+</form>
