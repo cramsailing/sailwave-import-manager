@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<access component="com_sailwaveimport">
+	<section name="component">
+		<action name="core.admin" title="JACTION_ADMIN" description="JACTION_ADMIN_COMPONENT_DESC" />
+		<action name="core.options" title="JACTION_OPTIONS" description="JACTION_OPTIONS_COMPONENT_DESC" />
+		<action name="core.manage" title="JACTION_MANAGE" description="JACTION_MANAGE_COMPONENT_DESC" />
+		<action name="sailwaveimport.post" title="COM_SAILWAVEIMPORT_ACTION_POST" description="COM_SAILWAVEIMPORT_ACTION_POST_DESC" />
+		<action name="sailwaveimport.manage" title="COM_SAILWAVEIMPORT_ACTION_MANAGE" description="COM_SAILWAVEIMPORT_ACTION_MANAGE_DESC" />
+	</section>
+</access>

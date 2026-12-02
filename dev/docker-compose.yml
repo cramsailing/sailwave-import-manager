@@ -1,0 +1,51 @@
+# Local development stack: Joomla 6, MariaDB and a mail catcher.
+# Everything here is throwaway and local. Nothing in it refers to a real site.
+# Start: ./dev/up.sh   Stop and wipe: ./dev/down.sh
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: joomla
+      MARIADB_USER: joomla
+      MARIADB_PASSWORD: ${DEV_DB_PASSWORD:-joomla-dev}
+      MARIADB_ROOT_PASSWORD: ${DEV_DB_PASSWORD:-joomla-dev}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  joomla:
+    image: joomla:6.2-php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: joomla
+      JOOMLA_DB_PASSWORD: ${DEV_DB_PASSWORD:-joomla-dev}
+      JOOMLA_DB_NAME: joomla
+      JOOMLA_SITE_NAME: Sailwave dev
+      JOOMLA_ADMIN_USER: Dev Admin
+      JOOMLA_ADMIN_USERNAME: devadmin
+      JOOMLA_ADMIN_PASSWORD: ${DEV_ADMIN_PASSWORD:-dev-admin-password-1}
+      JOOMLA_ADMIN_EMAIL: admin@example.org
+      JOOMLA_AUTOLOGIN: "0"
+    volumes:
+      - joomla:/var/www/html
+      # The FTP inbox stand-in. Drop files here to test the pickup.
+      - ./inbox:/var/sailwave-inbox
+      # Built packages appear here for installation.
+      - ../build:/build:ro
+
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  db:
+  joomla:

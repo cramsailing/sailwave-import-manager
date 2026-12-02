@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+	<name>COM_SAILWAVEIMPORT</name>
+	<author>Sailwave Import Manager contributors</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Sailwave Import Manager contributors</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>0.1.0</version>
+	<description>COM_SAILWAVEIMPORT_XML_DESCRIPTION</description>
+	<namespace path="src">SailwaveImportManager\Component\SailwaveImport</namespace>
+	<files folder="site">
+		<folder>src</folder>
+	</files>
+	<administration>
+		<menu>COM_SAILWAVEIMPORT</menu>
+		<files folder="admin">
+			<filename>access.xml</filename>
+			<filename>config.xml</filename>
+			<folder>services</folder>
+			<folder>src</folder>
+			<folder>tmpl</folder>
+		</files>
+		<languages folder="admin/language">
+			<language tag="en-GB">en-GB/com_sailwaveimport.ini</language>
+			<language tag="en-GB">en-GB/com_sailwaveimport.sys.ini</language>
+		</languages>
+	</administration>
+</extension>

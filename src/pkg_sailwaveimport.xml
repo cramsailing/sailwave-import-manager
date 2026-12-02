@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="package" method="upgrade">
+	<name>PKG_SAILWAVEIMPORT</name>
+	<packagename>sailwaveimport</packagename>
+	<author>Sailwave Import Manager contributors</author>
+	<creationDate>2026-12</creationDate>
+	<copyright>(C) 2026 Sailwave Import Manager contributors</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>0.1.0</version>
+	<description>PKG_SAILWAVEIMPORT_XML_DESCRIPTION</description>
+	<files folder="packages">
+		<file type="component" id="com_sailwaveimport">com_sailwaveimport.zip</file>
+		<file type="plugin" id="sailwaveimport" group="task">plg_task_sailwaveimport.zip</file>
+	</files>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/pkg_sailwaveimport.sys.ini</language>
+	</languages>
+</extension>

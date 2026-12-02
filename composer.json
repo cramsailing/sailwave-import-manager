@@ -1,0 +1,22 @@
+{
+    "name": "sailwave-import-manager/pkg-sailwaveimport",
+    "description": "Joomla 6 package that posts Sailwave results unchanged, with checks and confirmation.",
+    "license": "GPL-2.0-or-later",
+    "type": "project",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "SailwaveImportManager\\Component\\SailwaveImport\\Administrator\\": "src/com_sailwaveimport/admin/src/",
+            "SailwaveImportManager\\Component\\SailwaveImport\\Site\\": "src/com_sailwaveimport/site/src/",
+            "SailwaveImportManager\\Plugin\\Task\\SailwaveImport\\": "src/plg_task_sailwaveimport/src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
