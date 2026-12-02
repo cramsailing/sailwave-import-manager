@@ -1,0 +1,63 @@
+# Build plan
+
+Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site details. Where the brief says "a setting", it is a component option with a safe default.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Stored versions | In the database (raw bytes, untouched, with the declared character set recorded). No storage-path setting. The FTP inbox is a folder, set by an option. |
+| Pickup | A Joomla scheduler task plus a command-line entry point, both calling one service class. Install notes recommend a real cron job calling the CLI entry point when arrival emails must be prompt, because the scheduler can run lazily on page visits. The club's host is known to support cron, so that is expected to be the live setup; step 8 confirms it. |
+| Matching a file to a regatta | Each regatta has a "match text" field. A file matches if its event or venue contains it. Blog-template files cannot match and always wait for a person. An unmatched file waits as unassigned and the confirmer picks the regatta. |
+| Dev and test | Local Joomla 6 in Docker (generic compose file in the repo, local-folder inbox, mail catcher), PHPUnit for pure logic. A real dev site is used only for the final FTPS, CDN and real-Sailwave tests. |
+| Settings instead of open points | Email recipients (groups and extra addresses), who may switch to automatic, versions kept per regatta (default 5), retention of unconfirmed and rejected files (default 30 days), size limit, earlier-season access level, current season. All options. |
+| Second pages per regatta | Data model has a `slot` column (default 1). No UI for extra slots in version 1. |
+
+## Data model
+
+- `regattas`: id, season, name, date, alias, match_text, state.
+- `uploads`: id, regatta_id (nullable until assigned), slot, source (ftp account folder or user id), received_at, sha256, size, charset, content (blob), state (waiting, current, replaced, rejected), summary JSON (event, venue, fleets, race count, final or provisional, as-of text), warnings JSON, template kind (V2, Results, blog).
+- Unique on (regatta_id, slot, sha256) so an identical re-send is not stored twice.
+- A single "current" upload per (regatta, slot), enforced in the service.
+
+## Components
+
+1. **Services (pure PHP, unit-tested):** `SailwaveParser` (template kind, event, venue, fleets, race count, final or provisional), `CheckRunner` (type, size, Sailwave markers, regatta match, regression holds), `InboxScanner` (fingerprint, stability window, take-once, quarantine of rejects), `PublishService` (publish, replace, restore, auto-mode rules), `Mailer`.
+2. **Frontend:** regatta results view (page with frame, "Results will be posted here." fallback, season access), raw file endpoint (sandbox header, charset, injected height, width and link script, access check), Post Results view (waiting list, preview and summary, warnings, publish, restore), upload form (token, group check, rate limit).
+3. **Admin:** regattas list and edit, uploads list, options screen, `access.xml` actions (post, manage).
+4. **Plugin `plg_task_sailwaveimport`:** scheduler task and the CLI entry.
+5. **Package:** `pkg_sailwaveimport` manifest, install SQL, update path, language files, build script producing the zip.
+
+## Security points to hold throughout
+
+- The frame element also carries `sandbox="allow-scripts"` as defence in depth if a proxy strips the header.
+- The parent accepts `postMessage` only from its own frame's window, since a sandboxed frame has an opaque origin.
+- The raw endpoint checks access (season and level) before sending, and the file is never executed or included.
+- State-changing actions, including the emailed undo link, go through a logged-in POST with a token, never a bare GET.
+- Any script that changes data checks the database name first (handoff rule).
+
+## Order of work
+
+| Step | Deliverable | Done when |
+|---|---|---|
+| 0 | Docker dev environment, package skeleton, CI that builds the zip and runs PHPUnit | Package installs on a fresh local Joomla 6 |
+| 1 | Data model, options screen, ACL, regatta admin | Options save; regatta list editable by the right group only |
+| 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files | Unit tests accept the three templates and reject others |
+| 3 | Raw endpoint and frame page with height, width and link scripts | Isolation, highlights, race links, phone-width pan verified in the browser |
+| 4 | Upload form, Post Results screen, publish, replace, restore | Full flow as a non-administrator account |
+| 5 | Inbox scanner, scheduler task, CLI, emails | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
+| 6 | Automatic mode and holds | Auto posts only on clean match; fewer races and final-to-provisional are held |
+| 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip | Docs cover setup from scratch |
+| 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist | Brief's test list all ticked |
+
+Steps 0 to 7 need no club site. Fixtures are synthetic, written from the documented structure. Real Sailwave files stay private test input.
+
+## Not in version 1
+
+As listed in the brief: archive and legacy entries, schedule sync, one-click from Sailwave, phone layout, season standings, extra slots UI.
+
+## To confirm before step 8
+
+Whether a write failure after a good login is visible in Sailwave. It does not block earlier steps.
+
+Cron is available on the club's host (set up through the host's control panel before, and shell access should work too), so the install notes can recommend a real cron job calling the CLI entry point. The Joomla scheduler task stays as the default for sites without cron.
