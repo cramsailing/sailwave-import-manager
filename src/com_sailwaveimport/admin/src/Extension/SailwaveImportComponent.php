@@ -8,10 +8,13 @@
 
 namespace SailwaveImportManager\Component\SailwaveImport\Administrator\Extension;
 
+use Joomla\CMS\Component\Router\RouterServiceInterface;
+use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\MVCComponent;
 
 \defined('_JEXEC') or die;
 
-final class SailwaveImportComponent extends MVCComponent
+final class SailwaveImportComponent extends MVCComponent implements RouterServiceInterface
 {
+    use RouterServiceTrait;
 }

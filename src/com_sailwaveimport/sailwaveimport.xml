@@ -25,7 +25,15 @@
 	</update>
 	<files folder="site">
 		<folder>src</folder>
+		<folder>tmpl</folder>
 	</files>
+	<languages folder="site/language">
+		<language tag="en-GB">en-GB/com_sailwaveimport.ini</language>
+	</languages>
+	<media destination="com_sailwaveimport" folder="media">
+		<folder>js</folder>
+		<filename>joomla.asset.json</filename>
+	</media>
 	<administration>
 		<menu link="option=com_sailwaveimport">COM_SAILWAVEIMPORT</menu>
 		<submenu>

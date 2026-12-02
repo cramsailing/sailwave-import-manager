@@ -44,7 +44,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 0 | Docker dev environment, package skeleton, CI that builds the zip and runs PHPUnit | Package installs on a fresh local Joomla 6 |
 | 1 | Data model, options screen, ACL, regatta admin (**done**, checked by `dev/smoke-step1.sh`) | Options save; regatta list editable by the right group only |
 | 2 | Parser and checks, with synthetic fixtures for Results V2, Results, blog and non-Sailwave files (**done**; also run once over real private files, nothing copied) | Unit tests accept the three templates and reject others |
-| 3 | Raw endpoint and frame page with height, width and link scripts | Isolation, highlights, race links, phone-width pan verified in the browser |
+| 3 | Raw endpoint and frame page with height, width and link scripts (**done**: `dev/smoke-step3.sh`, plus the browser checks below) | Isolation, highlights, race links, phone-width pan verified in the browser |
 | 4 | Upload form, Post Results screen, publish, replace, restore | Full flow as a non-administrator account |
 | 5 | Inbox scanner, scheduler task, CLI, emails | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
 | 6 | Automatic mode and holds | Auto posts only on clean match; fewer races and final-to-provisional are held |
@@ -62,3 +62,19 @@ As listed in the brief: archive and legacy entries, schedule sync, one-click fro
 Whether a write failure after a good login is visible in Sailwave. It does not block earlier steps.
 
 Cron is available on the club's host (set up through the host's control panel before, and shell access should work too), so the install notes can recommend a real cron job calling the CLI entry point. The Joomla scheduler task stays as the default for sites without cron.
+
+## Step 3 browser results (local Joomla, Chrome)
+
+| Check | Result |
+|---|---|
+| Styles, highlight script, accented character in the venue | Display as made; the script ran and the ISO-8859-1 byte showed as the accent |
+| Frame fit | Frame height matched the content (about 1.9k px for the synthetic file); width followed the widest results table |
+| Race links | Clicking a race link in the summary scrolled the page to that race table |
+| Phone width (Chrome's minimum window is 500 px) | A 636 px frame inside a 468 px scrolling box; the page itself did not overflow |
+| Isolation, framed | Reading the parent, `top.location`, cookies and storage, navigating the top page and fetching an admin page were all blocked |
+| Isolation, file opened on its own | Cookies, storage and the admin fetch were blocked. A page opened on its own *can* navigate itself elsewhere, since the sandbox only stops it steering other pages. This moves that tab only |
+
+Notes for later steps:
+
+- If the club site turns on Joomla's HTTP headers plugin with its own Content-Security-Policy, that policy applies to the served file as well as ours, and could block Sailwave's CDN script or inline scripts. Check this on the club dev site in step 8.
+- The widest-table measure ignores percentage-width header tables on purpose: they follow the frame, so measuring them made the frame grow without limit.
