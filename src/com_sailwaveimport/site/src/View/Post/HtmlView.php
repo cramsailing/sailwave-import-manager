@@ -25,6 +25,9 @@ class HtmlView extends BaseHtmlView
     /** @var list<object> */
     public array $regattas = [];
 
+    /** @var array<int,string> Per waiting file, checked now against what is live: reject, warn, hold or ''. */
+    public array $flags = [];
+
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();
@@ -33,6 +36,13 @@ class HtmlView extends BaseHtmlView
         $service        = Services::uploads();
         $this->waiting  = $service->waiting();
         $this->regattas = $service->regattas();
+
+        // The same check the review page runs, so a card and its review page never disagree.
+        foreach ($this->waiting as $row) {
+            $result = $service->checkStored((int) $row->id, $row->regatta_id === null ? null : (int) $row->regatta_id);
+
+            $this->flags[(int) $row->id] = $result === null ? '' : ($result->isRejected() ? 'reject' : ($result->has(\SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Finding::WARN) ? 'warn' : ($result->isHeld() ? 'hold' : '')));
+        }
 
         Ui::load($this->getDocument());
         $this->getDocument()->setTitle(\Joomla\CMS\Language\Text::_('COM_SAILWAVEIMPORT_POST_TITLE'));

@@ -420,6 +420,7 @@ final class UploadService
             matchText: $regatta?->match_text,
             currentRaceCount: $current?->raceCount,
             currentStatusKind: $current?->status ?: null,
+            currentStatusText: $current?->statusText ?: null,
         ));
     }
 

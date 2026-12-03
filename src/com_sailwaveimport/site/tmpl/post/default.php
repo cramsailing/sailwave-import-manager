@@ -39,7 +39,7 @@ $status = static function (string $kind): string {
     <?php else : ?>
         <?php foreach ($this->waiting as $row) :
             $sum   = Ui::summary($row->summary ?? null);
-            $worst = Ui::worst($row->warnings ?? null);
+            $worst = $this->flags[(int) $row->id] ?? '';
             $title = (string) ($sum['event'] ?? '') !== '' ? (string) $sum['event'] : (string) $row->original_name;
             ?>
             <div class="swi-card swi-card--attention">

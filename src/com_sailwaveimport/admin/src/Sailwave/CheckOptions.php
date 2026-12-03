@@ -22,6 +22,8 @@ final class CheckOptions
         /** The version now live for that regatta, if any. */
         public readonly ?int $currentRaceCount = null,
         public readonly ?string $currentStatusKind = null,
+        /** The "as of" line of that live version, for telling whether a new file is older. */
+        public readonly ?string $currentStatusText = null,
     ) {
     }
 }

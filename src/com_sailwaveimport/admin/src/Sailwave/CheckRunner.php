@@ -123,9 +123,34 @@ final class CheckRunner
             $f[] = new Finding(Finding::HOLD, 'fewer_races', 'COM_SAILWAVEIMPORT_CHECK_FEWER_RACES', [(string) $p->raceCount, (string) $o->currentRaceCount]);
         }
 
+        $new = self::asOf($p->statusText);
+        $now = $o->currentStatusText !== null ? self::asOf($o->currentStatusText) : null;
+
+        if ($new !== null && $now !== null && $new < $now) {
+            $f[] = new Finding(Finding::WARN, 'older_than_live', 'COM_SAILWAVEIMPORT_CHECK_OLDER_THAN_LIVE', [self::asOfText($p->statusText), self::asOfText((string) $o->currentStatusText)]);
+        }
+
         if ($o->currentStatusKind === ParsedFile::STATUS_FINAL && $p->statusKind === ParsedFile::STATUS_PROVISIONAL) {
             $f[] = new Finding(Finding::HOLD, 'final_to_provisional', 'COM_SAILWAVEIMPORT_CHECK_FINAL_TO_PROVISIONAL');
         }
+    }
+
+    /** The time in a line such as "Results are final as of 9:30 on June 12, 2027", or null when it cannot be read. */
+    private static function asOf(string $line): ?int
+    {
+        if (!preg_match('/(\d{1,2}):(\d{2})\s+on\s+(.+?)\s*$/u', $line, $m)) {
+            return null;
+        }
+
+        $time = strtotime($m[3] . ' ' . $m[1] . ':' . $m[2] . ' UTC');
+
+        return $time === false ? null : $time;
+    }
+
+    /** The part of the line after "as of", for showing to a person. */
+    private static function asOfText(string $line): string
+    {
+        return trim((string) preg_replace('/^.*?\bas of\s+/iu', '', $line));
     }
 
     /** @param list<string> $params */

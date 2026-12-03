@@ -24,6 +24,7 @@ final class CheckRunnerTest extends TestCase
             matchText: $extra['matchText'] ?? 'Example Regatta',
             currentRaceCount: $extra['races'] ?? null,
             currentStatusKind: $extra['status'] ?? null,
+            currentStatusText: $extra['asOf'] ?? null,
         );
     }
 
@@ -114,6 +115,24 @@ final class CheckRunnerTest extends TestCase
     {
         $this->assertFalse($this->check('results-v2.html', $this->matching(['races' => 3, 'status' => 'final']))->isHeld());
         $this->assertFalse($this->check('results-v2.html', $this->matching(['races' => 1, 'status' => 'provisional']))->isHeld());
+    }
+
+    public function testFileOlderThanTheLiveOneIsWarnedAndNotCleanForAutoPosting(): void
+    {
+        // results-v2.html says "as of 9:30 on June 12, 2027".
+        $r = $this->check('results-v2.html', $this->matching(['asOf' => 'Results are final as of 10:15 on June 12, 2027']));
+
+        $this->assertContains('older_than_live', $r->codes());
+        $this->assertTrue($r->has(Finding::WARN));
+        $this->assertFalse($r->isClean());
+        $this->assertSame(['9:30 on June 12, 2027', '10:15 on June 12, 2027'], $r->of(Finding::WARN)[0]->params);
+    }
+
+    public function testSameOrNewerFileOrAnUnreadableTimeIsNotWarnedAsOlder(): void
+    {
+        $this->assertNotContains('older_than_live', $this->check('results-v2.html', $this->matching(['asOf' => 'Results are final as of 9:30 on June 12, 2027']))->codes());
+        $this->assertNotContains('older_than_live', $this->check('results-v2.html', $this->matching(['asOf' => 'Results are provisional as of 8:00 on June 11, 2027']))->codes());
+        $this->assertNotContains('older_than_live', $this->check('results-v2.html', $this->matching(['asOf' => 'Results are final']))->codes());
     }
 
     public function testBrowserSavedPageIsWarned(): void
