@@ -22,7 +22,7 @@ final class Gate
     /** Only people with the posting permission may use the screens that publish. */
     public static function requirePost(CMSApplicationInterface $app): void
     {
-        self::enforce($app, $app->getIdentity()->authorise(self::POST, 'com_sailwaveimport'));
+        self::enforce($app, $app->getIdentity()->authorise(self::POST, 'com_sailwaveimport'), 'COM_SAILWAVEIMPORT_LOGIN_TO_POST');
     }
 
     public static function canManage(CMSApplicationInterface $app): bool
@@ -31,14 +31,14 @@ final class Gate
     }
 
     /** Guests are sent to log in; people already logged in without the right access are refused. */
-    public static function enforce(CMSApplicationInterface $app, bool $allowed): void
+    public static function enforce(CMSApplicationInterface $app, bool $allowed, string $loginMessage = 'COM_SAILWAVEIMPORT_LOGIN_FOR_EARLIER'): void
     {
         if ($allowed) {
             return;
         }
 
         if ($app->getIdentity()->guest) {
-            $app->enqueueMessage(Text::_('COM_SAILWAVEIMPORT_LOGIN_FOR_EARLIER'), 'notice');
+            $app->enqueueMessage(Text::_($loginMessage), 'notice');
             $app->redirect(Route::_('index.php?option=com_users&view=login&return=' . base64_encode(Uri::getInstance()->toString()), false));
         }
 

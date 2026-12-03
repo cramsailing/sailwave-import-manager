@@ -39,6 +39,7 @@ FINAL3=$(variant results.html final3); PROV2=$(variant results-provisional.html 
 
 # permissions
 check "guest: Post Results ends at the log-in page" "$(curl -sL -o /dev/null -w '%{url_effective}' "$POST" | grep -c 'login')" 1
+curl -sL -c $G -b $G "$POST" | grep -q 'Please log in to post results' && ok "guest: the log-in page says why (posting, not earlier seasons)" || bad "guest log-in message"
 check "member without the permission: refused" "$(code -b $M "$POST")" 403
 check "poster: Post Results opens" "$(code -b $P "$POST")" 200
 
