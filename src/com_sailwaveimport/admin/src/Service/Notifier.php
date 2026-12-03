@@ -12,7 +12,6 @@ namespace SailwaveImportManager\Component\SailwaveImport\Administrator\Service;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Mail\MailHelper;
 use Joomla\CMS\Uri\Uri;
@@ -142,13 +141,24 @@ final class Notifier
             return;
         }
 
+        $failed = 0;
+
         foreach ($recipients as $address) {
             $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
             $mailer->addRecipient($address);
             $mailer->setSubject($mail['subject']);
             $mailer->setBody($mail['body']);
             $mailer->isHtml(false);
-            $mailer->Send();
+
+            // Joomla's mailer may return false rather than throw. Keep going so one bad address does not
+            // stop the others, then report once.
+            if ($mailer->Send() !== true) {
+                $failed++;
+            }
+        }
+
+        if ($failed > 0) {
+            throw new \RuntimeException($failed . ' of ' . count($recipients) . ' emails were not accepted by the mail system');
         }
     }
 
@@ -222,7 +232,7 @@ final class Notifier
         try {
             $work();
         } catch (\Throwable $e) {
-            Log::add('Sailwave email not sent: ' . $e->getMessage(), Log::WARNING, 'com_sailwaveimport');
+            Logging::warn('Sailwave email not sent: ' . $e->getMessage());
         }
     }
 }

@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace SailwaveImportManager\Component\SailwaveImport\Administrator\Service;
 
-use Joomla\CMS\Log\Log;
 use Joomla\Registry\Registry;
 
 \defined('_JEXEC') or die;
@@ -78,7 +77,7 @@ final class Pickup
                 $result = $this->uploads->ingest($bytes, 'ftp', $file->account, $file->name, null);
             } catch (\Throwable $e) {
                 $report['errors']++;
-                Log::add('Sailwave pickup could not take ' . $file->name . ': ' . $e->getMessage(), Log::WARNING, 'com_sailwaveimport');
+                Logging::warn('Sailwave pickup could not take ' . $file->name . ': ' . $e->getMessage());
 
                 continue;
             }
