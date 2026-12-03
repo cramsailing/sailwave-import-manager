@@ -5,7 +5,7 @@
 	<creationDate>2026-12</creationDate>
 	<copyright>(C) 2026 Sailwave Import Manager contributors</copyright>
 	<license>GNU General Public License version 2 or later</license>
-	<version>0.1.0</version>
+	<version>0.1.1</version>
 	<description>COM_SAILWAVEIMPORT_XML_DESCRIPTION</description>
 	<namespace path="src">SailwaveImportManager\Component\SailwaveImport</namespace>
 	<install>

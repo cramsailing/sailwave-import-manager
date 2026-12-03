@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- Phone: the framed results page no longer scrolls sideways on its own. The frame is sized to the table's right edge plus the page margin, and scrolling inside the frame is switched off, so one swipe moves the outer box.
+
 ## 0.1.0 (unreleased)
 
 First version.

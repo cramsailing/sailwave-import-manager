@@ -22,6 +22,7 @@ use Joomla\CMS\Language\Text;
                     data-sailwave-frame
                     src="<?php echo $this->escape($this->frameUrl); ?>"
                     sandbox="allow-scripts"
+                    scrolling="no"
                     title="<?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_FRAME_TITLE', $this->regatta->name)); ?>"
                     style="width:100%;height:600px;border:0;display:block;"></iframe>
         </div>

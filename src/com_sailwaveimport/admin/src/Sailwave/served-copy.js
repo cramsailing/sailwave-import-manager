@@ -11,6 +11,10 @@
 
   var lastKey = '';
 
+  // The frame is as large as its content, so nothing inside should scroll. Every swipe then belongs to the
+  // page around it, which scrolls sideways when the screen is narrow.
+  document.documentElement.style.overflow = 'hidden';
+
   function send(message) {
     message.sailwave = 1;
     window.parent.postMessage(message, '*');
@@ -26,8 +30,13 @@
     var width = 0;
     var tables = document.querySelectorAll('table.summarytable, table.racetable');
 
+    // The right edge of the table, not just its width: the page margin and any offset count too. Measured
+    // short, the framed page overflows sideways by a few pixels and scrolls on its own, which on a phone
+    // fights the outer scrolling box.
+    var margin = parseInt(window.getComputedStyle(document.body).marginRight, 10) || 0;
+
     for (var i = 0; i < tables.length; i++) {
-      width = Math.max(width, Math.ceil(tables[i].getBoundingClientRect().width));
+      width = Math.max(width, Math.ceil(tables[i].getBoundingClientRect().right + window.pageXOffset) + margin);
     }
 
     var key = height + 'x' + width;
