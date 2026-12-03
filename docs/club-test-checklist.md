@@ -168,7 +168,9 @@ Also passed since: automatic posting on the host (a clean file went live by itse
 
 Also passed since: a real cron job on the host (one line, every minute, calling `scheduler:run` with `--live-site`; a file sent from Sailwave was taken within the minute, with no page visit); a non-Sailwave page and a binary file sent by FTP were both rejected with the right reason; the isolation probe on the host (parent, top location, cookies, local storage, top navigation and an admin-page fetch all blocked inside the preview frame); the upload-form rate limit (the 11th upload in an hour is refused with the right message).
 
-Not yet done: a plain member and a confirmer who is not an administrator, an interrupted upload, phone width, and the second-PC test.
+Also passed since, with throwaway accounts (an ordinary Member and an Officer, neither an administrator): the Member is refused the Post Results screen, upload form and review page (403); after the Officers group was given "Confirm and publish" on the options Permissions tab, the Officer could open them, publish a waiting file and assign and publish another to a different regatta; the Member sees the earlier season's page and file, the guest is sent to log in and refused the file, and everyone sees the current season. Note: a fresh site gives nobody the posting permission until the options are set.
+
+Not yet done: an interrupted upload, phone width, and the second-PC test.
 
 ### What the session found
 
