@@ -166,7 +166,9 @@ Joomla 6.2 on PHP 8.5, behind Cloudflare, one shared host with the live site. No
 
 Also passed since: automatic posting on the host (a clean file went live by itself; the same file made provisional was held, with the right emails), the three Sailwave error messages (no surprises) and the write-failure message.
 
-Not yet done: isolation probe on the host, the upload-form rate limit, a plain member (not an administrator) signing in, a real cron job, an interrupted upload, a non-Sailwave file by FTP, phone width, and the second-PC test.
+Also passed since: a real cron job on the host (one line, every minute, calling `scheduler:run` with `--live-site`; a file sent from Sailwave was taken within the minute, with no page visit); a non-Sailwave page and a binary file sent by FTP were both rejected with the right reason; the isolation probe on the host (parent, top location, cookies, local storage, top navigation and an admin-page fetch all blocked inside the preview frame); the upload-form rate limit (the 11th upload in an hour is refused with the right message).
+
+Not yet done: a plain member and a confirmer who is not an administrator, an interrupted upload, phone width, and the second-PC test.
 
 ### What the session found
 
