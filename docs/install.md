@@ -13,6 +13,7 @@ For the person who looks after the website. Needs Joomla 6 and PHP 8.3 or newer.
 The inbox is a folder **outside the website's public folder** that the web server can read and write and the FTP accounts can write to. Inside it, make one sub-folder per sender (for example `scoring`). The sub-folder name appears in the waiting list and in emails.
 
 - Make one FTP account per sender, with its home folder set to its own sub-folder, so it can see nothing else.
+- **Check the account's Directory before you save it.** Some control panels pre-fill the new account's folder with the website's public folder. A file sent to such an account lands inside the web root, where anyone can fetch it by address, and the pickup never sees it. The Directory must be the sender's sub-folder of the inbox, outside the public folder. On cPanel the Directory of an existing account cannot be edited on screen; from a shell as the cPanel user run `uapi Ftp set_homedir user='<ftp account>' homedir=<path relative to your home>/`.
 - Use explicit FTPS if your host offers it. See [FTP setup for Sailwave](ftp-setup.md).
 - The pickup keeps files it has taken in a hidden `.taken` folder in the inbox root, which no sender can see.
 

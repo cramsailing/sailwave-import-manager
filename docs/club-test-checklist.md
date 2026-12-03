@@ -140,3 +140,37 @@ Upload each with the form, review, publish, then open the public page.
 ## Done when
 
 Every line is ticked or has a note that says why it does not apply, and the open question in section 6 has an answer.
+
+---
+
+## Results: first session on a development copy (3 December 2026)
+
+Joomla 6.2 on PHP 8.5, behind Cloudflare, one shared host with the live site. Nothing in this section names a person, path or file.
+
+| Area | Result |
+|---|---|
+| Install from the release zip over SSH (`extension:install`) and upgrade over it | Pass. Stored files, task and options survive an upgrade |
+| Options: inbox outside the web root accepted | Pass |
+| Regatta list, menu items for Results and Post Results, fixed regatta address | Pass. The Upload view also works from the Post Results page without its own menu item |
+| Real FTPS publish from Sailwave to a per-sender folder | Pass, once the account's Directory was right (see below) |
+| Pickup, run from the command line the way cron would | Pass: file found once, stored, moved to the hidden folder; two files in one run; a file under a minute old waits |
+| Real files, three templates (Results, Results V2, blog) | Pass. Colours, highlights and race links work for the two full pages; the blog template shows as a plain page with a clear "event cannot be confirmed" warning |
+| Frame height fits the content; race link scrolls the page | Pass |
+| Headers on the served file | Pass: `sandbox allow-scripts`, `nosniff`, declared charset, `private` caching. No site policy mixed in. The CDN reports the page as dynamic and does not cache it |
+| Upload form behind the CDN | Pass for the confirming user |
+| Review, "This replaces", warnings, tick-box for a warning | Pass |
+| Publish, replace, "Put the old one back" | Pass |
+| Posted and "put back" emails | Pass once the host mail was switched on (see below) |
+| Earlier season, visitor | Pass: redirected to log in with the right notice; the framed file is refused; not listed |
+| Visitor refused the Post Results screen and previews | Pass |
+
+Not yet done: isolation probe on the host, the upload-form rate limit, a plain member (not an administrator) signing in, automatic posting on the host, a real cron job, the Sailwave error messages made on purpose, an interrupted upload, a non-Sailwave file by FTP, phone width, and the second-PC test.
+
+### What the session found
+
+1. **An FTP account created with a pre-filled web-root Directory** put the file inside the live web root, publicly reachable. Fixed in the control panel and cleaned up; now a warning in the install guide.
+2. **A guest sent to log in for the posting screens saw the earlier-seasons notice.** Fixed (`Gate::enforce` takes the message).
+3. **A failed email left no trace.** The component now logs warnings to its own file, and a mailer that returns false counts as a failure.
+4. **Host mail**: the development site had Joomla's Send Mail switched off by design. Switching it on, with the PHP mailer, was enough for the host's mail to deliver.
+5. **Suggestion, not built:** a file whose "as of" time is older than the live version's is not flagged unless it has fewer races. Worth a warning.
+6. **Design note:** regattas in earlier seasons are not offered when assigning a file, so past seasons are not a posting target in this version.
