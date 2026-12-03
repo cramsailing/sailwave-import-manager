@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Database\DatabaseInterface;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\ResultsAccess;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\UploadStore;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
 
 \defined('_JEXEC') or die;
@@ -39,6 +40,8 @@ class HtmlView extends BaseHtmlView
         if ($this->regattas === []) {
             throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
+
+        Ui::load($this->getDocument());
 
         parent::display($tpl);
     }

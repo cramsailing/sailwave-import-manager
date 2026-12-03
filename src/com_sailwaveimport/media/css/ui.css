@@ -145,3 +145,25 @@
   .swi-card, .swi-panel, .swi-verdict { padding: .9rem; }
   .swi-list > li { padding: .8rem .9rem; }
 }
+
+/* Public pages: the season list and a regatta's heading */
+.swi.swi--wide { max-width: none; padding-bottom: 0; }
+.swi .swi-events > li { display: block; padding: 0; }
+.swi .swi-events a { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.25rem; color: var(--swi-ink); text-decoration: none; }
+.swi .swi-events a:hover { background: var(--swi-soft); }
+.swi .swi-events a:focus-visible { outline: 3px solid #9cc2ee; outline-offset: -3px; }
+.swi-date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; border-radius: .6rem; background: var(--swi-accent); color: #fff; line-height: 1.05; }
+.swi-date span { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.swi-date strong { font-size: 1.4rem; }
+.swi-event--pending .swi-date { background: var(--swi-soft); color: var(--swi-muted); border: 1px solid var(--swi-line); }
+.swi-event__main { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.swi .swi-events .swi-name { font-size: 1.1rem; }
+.swi-event:not(.swi-event--pending) .swi-name { color: var(--swi-accent); }
+.swi-chevron { flex: none; font-size: 1.6rem; line-height: 1; color: var(--swi-muted); }
+.swi-banner { align-items: flex-end; padding-bottom: .75rem; border-bottom: 3px solid var(--swi-accent); }
+.swi .swi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .35rem 0 0; }
+@media (max-width: 640px) {
+  .swi .swi-events a { gap: .7rem; padding: .7rem .75rem; }
+  .swi-date { width: 3rem; height: 3rem; }
+  .swi-chevron { display: none; }
+}

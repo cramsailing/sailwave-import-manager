@@ -14,7 +14,8 @@
     {
       "name": "com_sailwaveimport.ui",
       "type": "style",
-      "uri": "com_sailwaveimport/ui.css"
+      "uri": "com_sailwaveimport/ui.css",
+      "version": "0.1.1-2"
     }
   ]
 }

@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Database\DatabaseInterface;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\ResultsAccess;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\UploadStore;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 \defined('_JEXEC') or die;
 
@@ -31,6 +32,8 @@ class HtmlView extends BaseHtmlView
         $access       = new ResultsAccess($store, ComponentHelper::getParams('com_sailwaveimport'));
         $this->season = $access->currentSeason();
         $this->regattas = $store->regattasForSeason($this->season);
+
+        Ui::load($this->getDocument());
 
         parent::display($tpl);
     }

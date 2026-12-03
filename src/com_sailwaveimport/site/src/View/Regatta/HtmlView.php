@@ -17,6 +17,7 @@ use Joomla\Database\DatabaseInterface;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\ResultsAccess;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\UploadStore;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 \defined('_JEXEC') or die;
 
@@ -28,6 +29,9 @@ class HtmlView extends BaseHtmlView
     public ?object $upload = null;
 
     public string $frameUrl = '';
+
+    /** Address of the list this regatta belongs to. */
+    public string $listUrl = '';
 
     /** Screen width in pixels below which the results fill the screen; 0 for never. */
     public int $fullWidthBelow = 0;
@@ -65,6 +69,14 @@ class HtmlView extends BaseHtmlView
             $this->getDocument()->getWebAssetManager()->useScript('com_sailwaveimport.frame');
         }
 
+        $this->listUrl = Route::_(
+            'index.php?option=com_sailwaveimport&view=' . ((int) $regatta->season === $access->currentSeason()
+                ? 'results'
+                : 'season&season=' . (int) $regatta->season),
+            false
+        );
+
+        Ui::load($this->getDocument());
         $this->getDocument()->setTitle($regatta->name);
 
         parent::display($tpl);

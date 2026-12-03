@@ -8,7 +8,9 @@
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 /** @var \SailwaveImportManager\Component\SailwaveImport\Site\View\Regatta\HtmlView $this */
 ?>
@@ -20,10 +22,33 @@ use Joomla\CMS\Language\Text;
 </style>
 <?php endif; ?>
 <div class="sailwave-regatta">
-    <h1><?php echo $this->escape($this->regatta->name); ?></h1>
-    <?php if (!$this->upload) : ?>
-        <p><?php echo Text::_('COM_SAILWAVEIMPORT_POSTED_HERE'); ?></p>
-    <?php else : ?>
+    <?php $status = Ui::summary($this->upload->summary ?? null)['statusKind'] ?? ''; ?>
+    <div class="swi swi--wide">
+        <a class="swi-back" href="<?php echo $this->escape($this->listUrl); ?>">&lsaquo; <?php echo Text::sprintf('COM_SAILWAVEIMPORT_ALL_RESULTS', (int) $this->regatta->season); ?></a>
+        <div class="swi-head swi-banner">
+            <div>
+                <h1><?php echo $this->escape($this->regatta->name); ?></h1>
+                <p class="swi-meta">
+                    <span><?php echo HTMLHelper::_('date', $this->regatta->regatta_date, Text::_('DATE_FORMAT_LC3'), 'UTC'); ?></span>
+                    <?php if ($status === 'final') : ?>
+                        <span class="swi-chip swi-chip--ok"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_FINAL'); ?></span>
+                    <?php elseif ($status === 'provisional') : ?>
+                        <span class="swi-chip swi-chip--warn"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_PROVISIONAL'); ?></span>
+                    <?php endif; ?>
+                    <?php if ($this->upload) : ?>
+                        <span class="swi-muted"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_POSTED_AGO', Ui::ago($this->upload->decided ?: $this->upload->received)); ?></span>
+                    <?php endif; ?>
+                </p>
+            </div>
+            <?php if ($this->upload) : ?>
+                <a class="swi-btn swi-btn--small" href="<?php echo $this->escape($this->frameUrl); ?>" target="_blank" rel="noopener"><?php echo Text::_('COM_SAILWAVEIMPORT_FULL_PAGE'); ?></a>
+            <?php endif; ?>
+        </div>
+        <?php if (!$this->upload) : ?>
+            <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_POSTED_HERE'); ?></div>
+        <?php endif; ?>
+    </div>
+    <?php if ($this->upload) : ?>
         <div class="sailwave-frame-scroller" style="overflow-x:auto;">
             <iframe class="sailwave-frame"
                     data-sailwave-frame

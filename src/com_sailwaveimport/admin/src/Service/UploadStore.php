@@ -66,6 +66,8 @@ final class UploadStore
             ->select('r.*')
             ->select('(SELECT COUNT(*) FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u')
                 . " WHERE u.regatta_id = r.id AND u.state = 'current') AS has_results")
+            ->select('(SELECT u.summary FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u')
+                . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' ORDER BY u.id DESC LIMIT 1) AS current_summary")
             ->from($this->db->quoteName('#__sailwaveimport_regattas', 'r'))
             ->where($this->db->quoteName('r.season') . ' = :season')
             ->where($this->db->quoteName('r.published') . ' = 1')
@@ -79,7 +81,7 @@ final class UploadStore
     public function findCurrent(int $regattaId, int $slot = 1): ?object
     {
         $query = $this->db->getQuery(true)
-            ->select($this->db->quoteName(['id', 'sha256', 'charset', 'template_kind', 'received', 'size']))
+            ->select($this->db->quoteName(['id', 'sha256', 'charset', 'template_kind', 'received', 'size', 'summary', 'decided']))
             ->from($this->db->quoteName('#__sailwaveimport_uploads'))
             ->where($this->db->quoteName('regatta_id') . ' = :regatta')
             ->where($this->db->quoteName('slot') . ' = :slot')
