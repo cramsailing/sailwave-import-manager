@@ -47,7 +47,7 @@ class HtmlView extends BaseHtmlView
         Gate::enforce($app, $access->canView((int) $regatta->season, $app->getIdentity()));
 
         $this->regatta        = $regatta;
-        $this->fullWidthBelow = max(0, (int) ComponentHelper::getParams('com_sailwaveimport')->get('full_width_below', 1000));
+        $this->fullWidthBelow = max(0, (int) ComponentHelper::getParams('com_sailwaveimport')->get('full_width_below', 1200));
         $this->upload  = $store->findCurrent((int) $regatta->id);
 
         if ($this->upload) {

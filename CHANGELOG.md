@@ -3,7 +3,7 @@
 ## 0.1.1 (unreleased)
 
 - Phone: the framed results page no longer scrolls sideways on its own. The frame is sized to the table's right edge plus the page margin, and scrolling inside the frame is switched off, so one swipe moves the outer box.
-- Phone: new option "Use the full screen width below (pixels)", default 1000, so results fill the screen instead of the site template's narrow content column. 0 turns it off.
+- Phone: new option "Use the full screen width below (pixels)", default 1200, so results fill the screen (with a small margin) instead of the site template's narrow content column, on phones and tablets. 0 turns it off.
 
 ## 0.1.0 (unreleased)
 

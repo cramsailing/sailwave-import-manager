@@ -23,7 +23,7 @@
 		<field name="earlier_access" type="accesslevel" label="COM_SAILWAVEIMPORT_CONFIG_EARLIER_ACCESS" description="COM_SAILWAVEIMPORT_CONFIG_EARLIER_ACCESS_DESC" default="2" filter="integer" />
 	</fieldset>
 	<fieldset name="display" label="COM_SAILWAVEIMPORT_CONFIG_DISPLAY" description="COM_SAILWAVEIMPORT_CONFIG_DISPLAY_DESC">
-		<field name="full_width_below" type="number" label="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH" description="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH_DESC" default="1000" min="0" max="5000" filter="integer" validate="number" />
+		<field name="full_width_below" type="number" label="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH" description="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH_DESC" default="1200" min="0" max="5000" filter="integer" validate="number" />
 	</fieldset>
 	<fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
 		<field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" validate="rules" filter="rules" component="com_sailwaveimport" section="component" />

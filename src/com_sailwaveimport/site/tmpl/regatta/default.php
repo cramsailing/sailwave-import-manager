@@ -15,8 +15,7 @@ use Joomla\CMS\Language\Text;
 <?php if ($this->upload && $this->fullWidthBelow > 0) : ?>
 <style>
 @media (max-width: <?php echo (int) $this->fullWidthBelow; ?>px) {
-    .sailwave-regatta { width: 100vw; margin-left: calc(50% - 50vw); max-width: 100vw; }
-    .sailwave-regatta h1 { padding: 0 .75rem; }
+    .sailwave-regatta { box-sizing: border-box; width: 100vw; max-width: 100vw; margin-left: calc(50% - 50vw); padding-left: 2.5vw; padding-right: 2.5vw; }
 }
 </style>
 <?php endif; ?>
