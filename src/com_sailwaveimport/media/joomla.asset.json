@@ -1,13 +1,20 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "com_sailwaveimport",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "assets": [
     {
       "name": "com_sailwaveimport.frame",
       "type": "script",
       "uri": "com_sailwaveimport/frame.js",
-      "attributes": { "defer": true }
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "com_sailwaveimport.ui",
+      "type": "style",
+      "uri": "com_sailwaveimport/ui.css"
     }
   ]
 }

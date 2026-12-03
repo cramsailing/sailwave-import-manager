@@ -11,65 +11,103 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 /** @var \SailwaveImportManager\Component\SailwaveImport\Site\View\Post\HtmlView $this */
-?>
-<div class="sailwave-post">
-    <h1><?php echo Text::_('COM_SAILWAVEIMPORT_POST_TITLE'); ?></h1>
-    <p><?php echo Text::_('COM_SAILWAVEIMPORT_POST_INTRO'); ?></p>
-    <p><a class="btn btn-primary" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a></p>
 
-    <h2><?php echo Text::_('COM_SAILWAVEIMPORT_WAITING'); ?></h2>
+$races  = static fn (int $n): string => $n === 1 ? Text::_('COM_SAILWAVEIMPORT_UI_RACES_1') : Text::sprintf('COM_SAILWAVEIMPORT_UI_RACES', $n);
+$status = static function (string $kind): string {
+    if ($kind === 'final') {
+        return '<li class="swi-chip swi-chip--ok">' . Text::_('COM_SAILWAVEIMPORT_UI_FINAL') . '</li>';
+    }
+
+    return $kind === 'provisional' ? '<li class="swi-chip swi-chip--warn">' . Text::_('COM_SAILWAVEIMPORT_UI_PROVISIONAL') . '</li>' : '';
+};
+?>
+<div class="swi swi-post">
+    <div class="swi-head">
+        <div>
+            <h1><?php echo Text::_('COM_SAILWAVEIMPORT_POST_TITLE'); ?></h1>
+            <p class="swi-muted"><?php echo Text::_('COM_SAILWAVEIMPORT_POST_INTRO'); ?></p>
+        </div>
+        <a class="swi-btn" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a>
+    </div>
+
+    <h2><?php echo Text::_('COM_SAILWAVEIMPORT_WAITING'); ?><?php if ($this->waiting) : ?> <span class="swi-count"><?php echo count($this->waiting); ?></span><?php endif; ?></h2>
     <?php if ($this->waiting === []) : ?>
-        <p><?php echo Text::_('COM_SAILWAVEIMPORT_NOTHING_WAITING'); ?></p>
+        <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_ALL_CLEAR'); ?></div>
     <?php else : ?>
-        <table class="table">
-            <thead><tr>
-                <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_RECEIVED'); ?></th>
-                <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_FROM'); ?></th>
-                <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_REGATTA'); ?></th>
-                <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_FILE'); ?></th>
-                <th></th>
-            </tr></thead>
-            <tbody>
-            <?php foreach ($this->waiting as $row) : ?>
-                <tr>
-                    <td><?php echo HTMLHelper::_('date', $row->received, Text::_('DATE_FORMAT_LC5')); ?></td>
-                    <td><?php echo $this->escape($row->source_type === 'form' ? Text::_('COM_SAILWAVEIMPORT_FROM_FORM') : $row->source); ?></td>
-                    <td><?php echo $row->regatta_name ? $this->escape($row->regatta_name) : '<em>' . Text::_('COM_SAILWAVEIMPORT_NOT_ASSIGNED') . '</em>'; ?></td>
-                    <td><?php echo $this->escape($row->original_name); ?></td>
-                    <td><a class="btn btn-sm btn-secondary" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $row->id); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_AND_PUBLISH'); ?></a></td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+        <?php foreach ($this->waiting as $row) :
+            $sum   = Ui::summary($row->summary ?? null);
+            $worst = Ui::worst($row->warnings ?? null);
+            $title = (string) ($sum['event'] ?? '') !== '' ? (string) $sum['event'] : (string) $row->original_name;
+            ?>
+            <div class="swi-card swi-card--attention">
+                <div class="swi-row">
+                    <div>
+                        <p class="swi-title"><?php echo $this->escape($title); ?></p>
+                        <p class="swi-muted swi-small">
+                            <?php echo $this->escape($row->original_name); ?> &middot;
+                            <?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_UI_SENT_BY', $row->source_type === 'form' ? Text::_('COM_SAILWAVEIMPORT_FROM_FORM') : $row->source)); ?> &middot;
+                            <?php echo Ui::ago($row->received); ?>
+                        </p>
+                        <ul class="swi-chips">
+                            <?php echo $status((string) ($sum['statusKind'] ?? '')); ?>
+                            <?php if (isset($sum['raceCount'])) : ?><li class="swi-chip"><?php echo $races((int) $sum['raceCount']); ?></li><?php endif; ?>
+                            <?php if ($row->regatta_name) : ?>
+                                <li class="swi-chip swi-chip--info"><?php echo $this->escape($row->regatta_name); ?></li>
+                            <?php else : ?>
+                                <li class="swi-chip swi-chip--warn"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_CHOOSE_REGATTA'); ?></li>
+                            <?php endif; ?>
+                            <?php if ($worst === 'reject') : ?>
+                                <li class="swi-chip swi-chip--bad"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_CANNOT'); ?></li>
+                            <?php elseif ($worst !== '') : ?>
+                                <li class="swi-chip swi-chip--warn"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NEEDS_LOOK'); ?></li>
+                            <?php elseif ($row->regatta_name) : ?>
+                                <li class="swi-chip swi-chip--ok">&#10003; <?php echo Text::_('COM_SAILWAVEIMPORT_UI_LOOKS_GOOD'); ?></li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                    <a class="swi-btn swi-btn--primary" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $row->id); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_AND_PUBLISH'); ?> &rarr;</a>
+                </div>
+            </div>
+        <?php endforeach; ?>
     <?php endif; ?>
 
     <h2><?php echo Text::_('COM_SAILWAVEIMPORT_LIVE'); ?></h2>
-    <table class="table">
-        <thead><tr>
-            <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_REGATTA'); ?></th>
-            <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_DATE'); ?></th>
-            <th><?php echo Text::_('COM_SAILWAVEIMPORT_COL_STATE'); ?></th>
-            <th></th>
-        </tr></thead>
-        <tbody>
-        <?php foreach ($this->regattas as $r) : ?>
-            <tr>
-                <td><a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $r->season . '&id=' . (int) $r->id); ?>"><?php echo $this->escape($r->name); ?></a></td>
-                <td><?php echo $this->escape($r->regatta_date); ?></td>
-                <td><?php echo $r->current_id ? Text::_('COM_SAILWAVEIMPORT_STATE_LIVE') : Text::_('COM_SAILWAVEIMPORT_STATE_NONE'); ?></td>
-                <td>
-                    <?php if ($r->previous_id) : ?>
-                        <form action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.restore'); ?>" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="<?php echo (int) $r->previous_id; ?>">
-                            <?php echo HTMLHelper::_('form.token'); ?>
-                            <button type="submit" class="btn btn-sm btn-outline-secondary"><?php echo Text::_('COM_SAILWAVEIMPORT_PUT_OLD_BACK'); ?></button>
-                        </form>
-                    <?php endif; ?>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
+    <p class="swi-muted swi-small"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_ON_SITE_NOTE'); ?></p>
+    <?php if ($this->regattas === []) : ?>
+        <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NO_REGATTAS'); ?></div>
+    <?php else : ?>
+        <ul class="swi-list">
+            <?php foreach ($this->regattas as $r) :
+                $sum = Ui::summary($r->current_summary ?? null);
+                ?>
+                <li>
+                    <div>
+                        <div class="swi-name"><a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $r->season . '&id=' . (int) $r->id); ?>"><?php echo $this->escape($r->name); ?></a></div>
+                        <div class="swi-muted swi-small"><?php echo $this->escape(HTMLHelper::_('date', $r->regatta_date, Text::_('DATE_FORMAT_LC3'), false)); ?></div>
+                    </div>
+                    <div class="swi-actions">
+                        <?php if ($r->current_id) : ?>
+                            <ul class="swi-chips" style="margin:0;">
+                                <?php echo $status((string) ($sum['statusKind'] ?? '')); ?>
+                                <?php if (isset($sum['raceCount'])) : ?><li class="swi-chip"><?php echo $races((int) $sum['raceCount']); ?></li><?php endif; ?>
+                                <li class="swi-chip swi-chip--ok"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_POSTED_AGO', strip_tags(Ui::ago($r->current_decided))); ?></li>
+                            </ul>
+                        <?php else : ?>
+                            <span class="swi-chip"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NOTHING_POSTED'); ?></span>
+                        <?php endif; ?>
+                        <?php if ($r->previous_id) : ?>
+                            <form action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.restore'); ?>" method="post">
+                                <input type="hidden" name="id" value="<?php echo (int) $r->previous_id; ?>">
+                                <?php echo HTMLHelper::_('form.token'); ?>
+                                <button type="submit" class="swi-btn swi-btn--small swi-btn--quiet"><?php echo Text::_('COM_SAILWAVEIMPORT_PUT_OLD_BACK'); ?></button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
 </div>

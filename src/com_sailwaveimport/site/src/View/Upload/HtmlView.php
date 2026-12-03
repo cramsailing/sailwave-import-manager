@@ -11,6 +11,7 @@ namespace SailwaveImportManager\Component\SailwaveImport\Site\View\Upload;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
 
 \defined('_JEXEC') or die;
@@ -26,6 +27,7 @@ class HtmlView extends BaseHtmlView
 
         $this->regattas = Services::uploads()->regattas();
 
+        Ui::load($this->getDocument());
         $this->getDocument()->setTitle(\Joomla\CMS\Language\Text::_('COM_SAILWAVEIMPORT_UPLOAD_TITLE'));
 
         parent::display($tpl);

@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckResult;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
 
 \defined('_JEXEC') or die;
@@ -58,6 +59,7 @@ class HtmlView extends BaseHtmlView
             $this->getDocument()->getWebAssetManager()->useScript('com_sailwaveimport.frame');
         }
 
+        Ui::load($this->getDocument());
         $this->getDocument()->setTitle(\Joomla\CMS\Language\Text::_('COM_SAILWAVEIMPORT_REVIEW_TITLE'));
 
         parent::display($tpl);

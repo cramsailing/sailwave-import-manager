@@ -1,0 +1,135 @@
+/*
+ * Look of the front-end screens (Post Results, Check these results, Upload).
+ * Self-contained: nothing here depends on the site template's framework. Text inherits the site's font and
+ * colour; the accent colour comes from the component options as --swi-accent.
+ */
+.swi {
+  --swi-accent: #1d5fa8;
+  --swi-ink: #1c2733;
+  --swi-muted: #5d6b7a;
+  --swi-line: #dbe2ea;
+  --swi-soft: #f4f7fa;
+  --swi-ok: #17794a;
+  --swi-ok-bg: #e8f5ee;
+  --swi-warn: #8a5300;
+  --swi-warn-bg: #fff4de;
+  --swi-bad: #b42318;
+  --swi-bad-bg: #fdecea;
+  --swi-info-bg: #eaf1fa;
+  box-sizing: border-box;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 0 2rem;
+  line-height: 1.45;
+}
+.swi *, .swi *::before, .swi *::after { box-sizing: border-box; }
+.swi h1 { margin: 0 0 .25rem; font-size: 1.9rem; line-height: 1.2; }
+.swi > h2, .swi h2, .swi .swi-card h2, .swi .swi-verdict h2 { margin: 2rem 0 .75rem; font-size: 1.15rem; font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; color: inherit; display: flex; align-items: center; gap: .5rem; }
+.swi p { margin: 0 0 .75rem; }
+.swi a { color: var(--swi-accent); }
+.swi .swi-muted { color: var(--swi-muted); }
+.swi .swi-small { font-size: .875rem; }
+
+.swi-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+.swi-head > div { min-width: 0; }
+.swi-back { display: inline-block; margin-bottom: .75rem; text-decoration: none; font-size: .9rem; }
+.swi-back:hover { text-decoration: underline; }
+
+/* Section headings sit directly in the wrapper; this outranks the template's own heading size. */
+.swi > h2 { margin: 2rem 0 .75rem; font-size: 1.25rem; }
+
+/* Buttons */
+.swi .swi-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--swi-accent); border-radius: .5rem;
+  background: #fff; color: var(--swi-accent); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.swi .swi-btn:hover { background: var(--swi-info-bg); }
+.swi .swi-btn:focus-visible, .swi select:focus-visible, .swi input:focus-visible { outline: 3px solid #9cc2ee; outline-offset: 2px; }
+.swi .swi-btn--primary { background: var(--swi-accent); color: #fff; }
+.swi .swi-btn--primary:hover { background: var(--swi-accent); filter: brightness(.92); }
+.swi .swi-btn--big { min-height: 3.1rem; padding: .6rem 1.6rem; font-size: 1.05rem; }
+.swi .swi-btn--quiet { border-color: transparent; background: transparent; }
+.swi .swi-btn--small { min-height: 2.25rem; padding: .3rem .8rem; font-size: .9rem; }
+.swi .swi-btn--danger { border-color: transparent; background: transparent; color: var(--swi-bad); font-weight: 500; }
+.swi .swi-btn--danger:hover { background: var(--swi-bad-bg); }
+.swi form { margin: 0; }
+
+/* Chips */
+.swi-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.swi-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .65rem; border-radius: 999px; background: var(--swi-soft); color: var(--swi-ink); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.swi-chip--ok { background: var(--swi-ok-bg); color: var(--swi-ok); }
+.swi-chip--warn { background: var(--swi-warn-bg); color: var(--swi-warn); }
+.swi-chip--bad { background: var(--swi-bad-bg); color: var(--swi-bad); }
+.swi-chip--info { background: var(--swi-info-bg); color: var(--swi-accent); }
+.swi-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--swi-accent); color: #fff; font-size: .8rem; }
+
+/* Cards */
+.swi-card { margin: 0 0 .75rem; padding: 1rem 1.25rem; border: 1px solid var(--swi-line); border-radius: .75rem; background: #fff; box-shadow: 0 1px 2px rgba(20, 40, 60, .05); }
+.swi-card--attention { border-left: 5px solid var(--swi-accent); }
+.swi-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; }
+.swi-row > div:first-child { flex: 1 1 18rem; min-width: 0; }
+.swi .swi-title { margin: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.swi .swi-card p { margin: 0; }
+.swi .swi-card .swi-small { margin-top: .2rem; }
+.swi-empty { padding: 1.5rem; border: 2px dashed var(--swi-line); border-radius: .75rem; color: var(--swi-muted); text-align: center; }
+
+/* Regatta list */
+.swi-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--swi-line); border-radius: .75rem; background: #fff; overflow: hidden; }
+.swi-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .85rem 1.25rem; }
+.swi-list > li + li { border-top: 1px solid var(--swi-line); }
+.swi-list .swi-name { font-weight: 700; }
+.swi-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+/* Verdict banner on the review page */
+.swi-verdict { display: flex; align-items: flex-start; gap: .9rem; margin: 0 0 1.25rem; padding: 1rem 1.25rem; border-radius: .75rem; }
+.swi-verdict--ok { background: var(--swi-ok-bg); color: #0f5132; }
+.swi-verdict--warn { background: var(--swi-warn-bg); color: #5c3700; }
+.swi-verdict--bad { background: var(--swi-bad-bg); color: #7a1a12; }
+.swi-verdict--info { background: var(--swi-info-bg); color: #163e6b; }
+.swi .swi-verdict h2 { margin: 0 0 .25rem; font-size: 1.2rem; }
+.swi-verdict ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.swi-verdict li + li { margin-top: .25rem; }
+.swi-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: currentColor; font-weight: 800; }
+.swi-icon > span { color: #fff; filter: invert(0); }
+.swi-verdict--ok .swi-icon { background: var(--swi-ok); }
+.swi-verdict--warn .swi-icon { background: #c77700; }
+.swi-verdict--bad .swi-icon { background: var(--swi-bad); }
+.swi-verdict--info .swi-icon { background: var(--swi-accent); }
+
+/* Side-by-side comparison */
+.swi-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0 0 1.25rem; }
+.swi-compare .swi-card { margin: 0; }
+.swi .swi-compare h2 { margin: 0 0 .6rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--swi-muted); }
+.swi-facts { margin: 0; }
+.swi-facts div { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: 1px solid var(--swi-line); }
+.swi-facts div:first-child { border-top: 0; }
+.swi-facts dt { color: var(--swi-muted); flex: none; }
+.swi-facts dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.swi-delta { margin-left: .4rem; }
+
+/* Action panel */
+.swi-panel { margin: 0 0 1.5rem; padding: 1.25rem; border: 1px solid var(--swi-line); border-radius: .75rem; background: var(--swi-soft); }
+.swi-field { margin: 0 0 1rem; }
+.swi-field label { display: block; margin-bottom: .3rem; font-weight: 600; }
+.swi-field select, .swi-field input[type=file] { display: block; width: 100%; max-width: 32rem; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid #b9c4d0; border-radius: .5rem; background: #fff; font: inherit; }
+.swi-check { display: flex; align-items: flex-start; gap: .6rem; margin: 0 0 1rem; padding: .75rem; border-radius: .5rem; background: var(--swi-warn-bg); }
+.swi-check input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .15rem; }
+.swi-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.swi-buttons .swi-spacer { flex: 1 1 auto; }
+
+/* Steps on the upload page */
+.swi-steps { margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: swi; }
+.swi-steps li { position: relative; margin: 0 0 .5rem; padding-left: 2.4rem; counter-increment: swi; }
+.swi-steps li::before { content: counter(swi); position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--swi-accent); color: #fff; font-size: .85rem; font-weight: 700; }
+
+.swi-preview-note { margin: 0 0 .75rem; }
+
+@media (max-width: 640px) {
+  .swi h1 { font-size: 1.5rem; }
+  .swi-compare { grid-template-columns: 1fr; }
+  .swi-row .swi-btn, .swi-buttons .swi-btn, .swi-buttons form { width: 100%; }
+  .swi-buttons .swi-spacer { display: none; }
+  .swi-card, .swi-panel, .swi-verdict { padding: .9rem; }
+  .swi-list > li { padding: .8rem .9rem; }
+}

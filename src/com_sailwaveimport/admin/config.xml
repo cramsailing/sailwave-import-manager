@@ -24,6 +24,7 @@
 	</fieldset>
 	<fieldset name="display" label="COM_SAILWAVEIMPORT_CONFIG_DISPLAY" description="COM_SAILWAVEIMPORT_CONFIG_DISPLAY_DESC">
 		<field name="full_width_below" type="number" label="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH" description="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH_DESC" default="1200" min="0" max="5000" filter="integer" validate="number" />
+		<field name="ui_accent" type="color" label="COM_SAILWAVEIMPORT_CONFIG_ACCENT" description="COM_SAILWAVEIMPORT_CONFIG_ACCENT_DESC" default="#1d5fa8" format="hex" />
 		<field name="freeze_columns" type="radio" layout="joomla.form.field.radio.switcher" label="COM_SAILWAVEIMPORT_CONFIG_FREEZE" description="COM_SAILWAVEIMPORT_CONFIG_FREEZE_DESC" default="1" filter="integer">
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>

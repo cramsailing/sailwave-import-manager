@@ -189,7 +189,7 @@ final class UploadService
     public function waiting(): array
     {
         $query = $this->db->getQuery(true)
-            ->select('u.id, u.regatta_id, u.source_type, u.source, u.original_name, u.received, u.template_kind, u.warnings, r.name AS regatta_name')
+            ->select('u.id, u.regatta_id, u.source_type, u.source, u.original_name, u.received, u.template_kind, u.warnings, u.summary, r.name AS regatta_name')
             ->from($this->db->quoteName('#__sailwaveimport_uploads', 'u'))
             ->join('LEFT', $this->db->quoteName('#__sailwaveimport_regattas', 'r') . ' ON r.id = u.regatta_id')
             ->where($this->db->quoteName('u.state') . ' = ' . $this->db->quote(self::WAITING))
@@ -207,6 +207,8 @@ final class UploadService
             ->select('r.*')
             ->select('(SELECT u.id FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' LIMIT 1) AS current_id")
             ->select('(SELECT u.id FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'replaced' ORDER BY u.decided DESC, u.id DESC LIMIT 1) AS previous_id")
+            ->select('(SELECT u.summary FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' LIMIT 1) AS current_summary")
+            ->select('(SELECT u.decided FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' LIMIT 1) AS current_decided")
             ->from($this->db->quoteName('#__sailwaveimport_regattas', 'r'))
             ->where($this->db->quoteName('r.published') . ' = 1')
             ->where($this->db->quoteName('r.season') . ' >= :season')
