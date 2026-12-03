@@ -49,6 +49,8 @@ Create three menu items (any menu) so the pages have friendly addresses and the 
 - **Post Results**: the waiting list and publish screen. Set its access to the groups that may post.
 - **Upload results file**: the upload form. Same access.
 
+**Show the site's main menu on these pages.** Many templates show a menu module only on the pages it is assigned to. A new menu item is not on that list, so its page appears without the main menu. In *Content > Site Modules*, open the main menu module, go to *Menu Assignment*, and add the new menu items (or choose "On all pages"). Check each new page afterwards.
+
 ## 6. Make the pickup prompt
 
 The Joomla scheduler runs when pages are visited, so on a quiet site an arrival email can be late. Where the host allows cron (most do), add a cron job as well. In the task list note the task's ID, then:
