@@ -49,7 +49,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 5 | Inbox scanner, scheduler task, CLI, emails (**done**: `dev/smoke-step5.sh`, 17 checks) | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
 | 6 | Automatic mode and holds (**done**: `dev/smoke-step6.sh`) | Auto posts only on clean match; fewer races and final-to-provisional are held |
 | 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip (**done**) | Docs cover setup from scratch |
-| 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist | Brief's test list all ticked |
+| 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist (checklist written: [club-test-checklist.md](club-test-checklist.md)) | Brief's test list all ticked |
 
 Steps 0 to 7 need no club site. Fixtures are synthetic, written from the documented structure. Real Sailwave files stay private test input.
 
