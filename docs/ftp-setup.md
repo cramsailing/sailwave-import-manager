@@ -13,12 +13,14 @@ For the scorer, once per scoring PC. Sailwave keeps its FTP settings on the PC, 
 1. **Enter the FTP settings once.** In Sailwave choose **Setup → Global Options** and open the **FTP** tab. Enter the server, user name and password. **Port:** for plain FTP leave it at 21. For secure FTP (explicit FTPS), enter the real port **plus 10000**: if the host's port is 21, enter 10021. Leave the folder empty unless told otherwise. These settings are kept on this PC, not in the series file.
 2. Open the **Publish** menu and choose **Results...** (Ctrl+P) or **Results V2...**. Do not choose "Results for a blog...": the site cannot confirm the event from it. Choose what to publish on the first page (**Publish web page :: results options**) and click **Next**.
 3. On the second page (**Publish web page :: destination options**), leave **Style** as you normally use it and set **Destination** to **A website using FTP/SFTP/SSH/FTPS**. The page says where the file will go ("Will be uploaded to ..."), and the button on it opens the connection settings from step 1 if you need to change them. The **Filename** box shows the name the file will have (for example `26-Caseville.htm`).
-4. Click **Publish**.
+4. Click **Publish**. Within a few seconds Sailwave shows a **Message...** box. Success says **"Page uploaded. You can publicise the page using this address:-"** followed by the file name. The address is only the file name; it is not a web page, so ignore the suggestion to publicise it. Click **OK**. A failure shows a similar box with an error message: see the table below.
 5. Wait for the email "Results are waiting" or ask the person who confirms to look at **Post Results**. Nothing is public until they confirm (unless the club has switched on automatic posting).
 
 Sending the same file name again replaces the earlier copy in the inbox. That is fine: the site keeps every version it has taken.
 
 ## If Sailwave shows an error
+
+These appear in the same **Message...** box instead of "Page uploaded".
 
 | Message | What it means | What to do |
 |---|---|---|
