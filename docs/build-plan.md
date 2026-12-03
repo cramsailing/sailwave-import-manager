@@ -49,7 +49,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 | 5 | Inbox scanner, scheduler task, CLI, emails (**done**: `dev/smoke-step5.sh`, 17 checks) | Sent file found once; identical re-send ignored; half-written file skipped; email arrives |
 | 6 | Automatic mode and holds (**done**: `dev/smoke-step6.sh`) | Auto posts only on clean match; fewer races and final-to-provisional are held |
 | 7 | Season access rollover, docs (install, scorer checklist, FTP setup and error table), release zip (**done**) | Docs cover setup from scratch |
-| 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist (checklist written: [club-test-checklist.md](club-test-checklist.md)) | Brief's test list all ticked |
+| 8 | Club dev-site tests: real FTPS, CDN or bot check on the form, second-PC setup from the checklist (checklist written: [club-test-checklist.md](club-test-checklist.md)) | Brief's test list all ticked (see the results in the checklist; only the second-PC setup remains) |
 
 Steps 0 to 7 need no club site. Fixtures are synthetic, written from the documented structure. Real Sailwave files stay private test input.
 
@@ -112,3 +112,9 @@ Notes for later steps:
 - **Docs**: [install and set up](install.md), [FTP setup for Sailwave](ftp-setup.md) with the error table, and the [scorer's checklist](scorer-checklist.md). They use `example.org` only.
 - **Release**: `scripts/release.sh` names the zip with the version, checks that all three manifests agree, and writes a SHA-256 file. CI uploads both. The zip was installed on a fresh local site and the step 1, 3, 4, 5 and 6 checks run against it.
 - **Not yet checked on a real site**: that the three menu items give the friendly addresses the docs describe (the local checks used the component's direct addresses), and the real-FTPS, CDN and second-PC items, which are step 8.
+
+## Step 8 notes
+
+- Results of the first club development-site session are in [club-test-checklist.md](club-test-checklist.md). Everything on the brief's test list passed on the host except the second-PC setup, which needs a second computer.
+- 0.1.1 fixes found on phones and tablets (sideways scrolling inside the frame; the template's narrow column) and adds the Display option.
+- Fine-tuning for later: warn when a file's "as of" time is older than the live version's; a "take down" action for a first automatic post; a phone layout of the results themselves (not in version 1).

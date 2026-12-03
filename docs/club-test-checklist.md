@@ -172,7 +172,12 @@ Also passed since, with throwaway accounts (an ordinary Member and an Officer, n
 
 Also passed: an interrupted upload on the host (a real file written in four chunks, 15 seconds apart: skipped while half written and while inside the wait, taken once at full size afterwards).
 
-Not yet done: phone width and the second-PC test (both need a person).
+Phone and tablet, checked by hand on an iPhone 15 Pro and an M2 iPad Air, and on a laptop in Safari and Chrome:
+- Two things were found and fixed in 0.1.1. The framed page scrolled sideways on its own (the frame was sized to the table's width, not its right edge), which made a swipe snap back; and the site template's fixed-width column left wide white bands on phones and tablets. The fix sizes the frame correctly, switches off scrolling inside it, and adds the option **Display: Use the full screen width below (pixels)**, default 1200, with 2.5% side margins.
+- Result: smooth sideways scrolling and acceptable margins on phone and tablet, portrait and landscape.
+- More testers (other devices and browsers) are asked to try it; their findings are future fine-tuning, not a blocker.
+
+Not yet done: the second-PC Sailwave setup from the checklist alone (needs a person and a second PC).
 
 ### What the session found
 
