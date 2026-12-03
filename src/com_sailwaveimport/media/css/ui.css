@@ -65,6 +65,10 @@
 .swi-chip--info { background: var(--swi-info-bg); color: var(--swi-accent); }
 .swi-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--swi-accent); color: #fff; font-size: .8rem; }
 
+/* A section heading with an action beside it */
+.swi .swi-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 2rem 0 .75rem; }
+.swi .swi-section h2 { margin: 0; }
+
 /* Posting mode badge */
 .swi .swi-mode { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .35rem 0 .75rem; padding: .3rem .8rem; border-radius: 999px; font-size: .9rem; }
 .swi .swi-mode--manual { background: var(--swi-info-bg); color: #163e6b; }
@@ -136,7 +140,7 @@
 @media (max-width: 640px) {
   .swi h1 { font-size: 1.5rem; }
   .swi-compare { grid-template-columns: 1fr; }
-  .swi-row .swi-btn, .swi-buttons .swi-btn, .swi-buttons form { width: 100%; }
+  .swi-section .swi-btn, .swi-row .swi-btn, .swi-buttons .swi-btn, .swi-buttons form { width: 100%; }
   .swi-buttons .swi-spacer { display: none; }
   .swi-card, .swi-panel, .swi-verdict { padding: .9rem; }
   .swi-list > li { padding: .8rem .9rem; }
