@@ -167,3 +167,5 @@
   .swi-date { width: 3rem; height: 3rem; }
   .swi-chevron { display: none; }
 }
+/* A link styled as a solid button keeps its white text over the link colour. */
+.swi a.swi-btn--primary, .swi a.swi-btn--primary:hover, .swi a.swi-btn--primary:visited { color: #fff; }

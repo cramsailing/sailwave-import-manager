@@ -41,7 +41,7 @@ use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
                 </p>
             </div>
             <?php if ($this->upload) : ?>
-                <a class="swi-btn swi-btn--small" href="<?php echo $this->escape($this->frameUrl); ?>" target="_blank" rel="noopener"><?php echo Text::_('COM_SAILWAVEIMPORT_FULL_PAGE'); ?></a>
+                <a class="swi-btn swi-btn--small swi-btn--primary" href="<?php echo $this->escape($this->frameUrl); ?>" target="_blank" rel="noopener"><?php echo Text::_('COM_SAILWAVEIMPORT_FULL_PAGE'); ?></a>
             <?php endif; ?>
         </div>
         <?php if (!$this->upload) : ?>
