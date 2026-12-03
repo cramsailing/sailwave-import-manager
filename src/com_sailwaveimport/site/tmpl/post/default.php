@@ -28,7 +28,7 @@ $status = static function (string $kind): string {
     <div class="swi-head">
         <div>
             <h1><?php echo Text::_('COM_SAILWAVEIMPORT_POST_TITLE'); ?></h1>
-            <p class="swi-muted"><?php echo Text::_('COM_SAILWAVEIMPORT_POST_INTRO'); ?></p>
+            <p class="swi-muted"><?php echo Text::_($this->autoPost ? 'COM_SAILWAVEIMPORT_POST_INTRO_AUTO' : 'COM_SAILWAVEIMPORT_POST_INTRO'); ?></p>
         </div>
         <a class="swi-btn" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a>
     </div>

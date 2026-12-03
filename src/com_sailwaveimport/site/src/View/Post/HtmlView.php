@@ -25,6 +25,9 @@ class HtmlView extends BaseHtmlView
     /** @var list<object> */
     public array $regattas = [];
 
+    /** True when clean FTP files are posted without a person, so the page must not say everything waits. */
+    public bool $autoPost = false;
+
     /** @var array<int,string> Per waiting file, checked now against what is live: reject, warn, hold or ''. */
     public array $flags = [];
 
@@ -34,6 +37,7 @@ class HtmlView extends BaseHtmlView
         Gate::requirePost($app);
 
         $service        = Services::uploads();
+        $this->autoPost = (bool) \Joomla\CMS\Component\ComponentHelper::getParams('com_sailwaveimport')->get('auto_post', 0);
         $this->waiting  = $service->waiting();
         $this->regattas = $service->regattas();
 
