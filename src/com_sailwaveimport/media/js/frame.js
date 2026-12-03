@@ -50,4 +50,25 @@
   });
 
   window.addEventListener('resize', function () { frames.forEach(fit); });
+
+  // Tell the framed page how far its box has scrolled sideways, so it can keep the rank and skipper in view.
+  frames.forEach(function (frame) {
+    if (frame.getAttribute('data-pan') !== '1') {
+      return;
+    }
+
+    var waiting = false;
+
+    frame.parentNode.addEventListener('scroll', function () {
+      if (waiting) {
+        return;
+      }
+
+      waiting = true;
+      window.requestAnimationFrame(function () {
+        waiting = false;
+        frame.contentWindow.postMessage({ sailwave: 1, type: 'pan', x: frame.parentNode.scrollLeft }, '*');
+      });
+    }, { passive: true });
+  });
 })();

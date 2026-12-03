@@ -4,6 +4,7 @@
 
 - Phone: the framed results page no longer scrolls sideways on its own. The frame is sized to the table's right edge plus the page margin, and scrolling inside the frame is switched off, so one swipe moves the outer box.
 - Phone: new option "Use the full screen width below (pixels)", default 1200, so results fill the screen (with a small margin) instead of the site template's narrow content column, on phones and tablets. 0 turns it off.
+- Wide tables: the rank and skipper columns stay in view while the table scrolls sideways (option "Keep rank and skipper in view", on by default).
 
 ## 0.1.0 (unreleased)
 

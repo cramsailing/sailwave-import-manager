@@ -27,6 +27,7 @@ use Joomla\CMS\Language\Text;
         <div class="sailwave-frame-scroller" style="overflow-x:auto;">
             <iframe class="sailwave-frame"
                     data-sailwave-frame
+                    data-pan="<?php echo $this->freezeColumns ? '1' : '0'; ?>"
                     src="<?php echo $this->escape($this->frameUrl); ?>"
                     sandbox="allow-scripts"
                     scrolling="no"

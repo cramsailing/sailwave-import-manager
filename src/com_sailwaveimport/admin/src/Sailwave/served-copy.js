@@ -47,6 +47,83 @@
     }
   }
 
+
+  // Keeping the rank and the skipper in view while the race columns scroll sideways. The page around this
+  // frame does the scrolling, so it reports how far it has scrolled; this copy then holds those cells back.
+  var frozen = null;
+
+  function prepareFrozen() {
+    frozen = [];
+
+    var tables = document.querySelectorAll('table.summarytable');
+
+    for (var t = 0; t < tables.length; t++) {
+      var cols = tables[t].querySelectorAll('colgroup > col');
+      var wanted = [];
+
+      for (var c = 0; c < cols.length; c++) {
+        var name = cols[c].className;
+
+        if (name === 'rank' || name === 'helmname') {
+          wanted.push(c);
+        }
+      }
+
+      if (!wanted.length) {
+        continue;
+      }
+
+      var held = 0;
+      var cells = [];
+
+      for (var w = 0; w < wanted.length; w++) {
+        var column = [];
+        var rows = tables[t].rows;
+
+        for (var r = 0; r < rows.length; r++) {
+          if (rows[r].cells.length > wanted[w]) {
+            var cell = rows[r].cells[wanted[w]];
+
+            // Cells need a solid background, or the columns passing underneath show through.
+            if (/rgba\(0, 0, 0, 0\)|transparent/.test(window.getComputedStyle(cell).backgroundColor)) {
+              cell.style.backgroundColor = '#fff';
+            }
+
+            cell.style.position = 'relative';
+            cell.style.zIndex = '2';
+            column.push(cell);
+          }
+        }
+
+        if (column.length) {
+          frozen.push({ cells: column, left: column[0].getBoundingClientRect().left + window.pageXOffset, hold: held });
+          held += column[0].getBoundingClientRect().width;
+        }
+      }
+    }
+  }
+
+  function pan(x) {
+    if (frozen === null) {
+      prepareFrozen();
+    }
+
+    for (var i = 0; i < frozen.length; i++) {
+      var shift = Math.max(0, x + frozen[i].hold - frozen[i].left);
+
+      for (var j = 0; j < frozen[i].cells.length; j++) {
+        frozen[i].cells[j].style.transform = shift ? 'translateX(' + shift + 'px)' : '';
+      }
+    }
+  }
+
+  window.addEventListener('message', function (event) {
+    // Only the page around this frame may drive it.
+    if (event.source === window.parent && event.data && event.data.sailwave === 1 && event.data.type === 'pan') {
+      pan(parseFloat(event.data.x) || 0);
+    }
+  });
+
   // In a frame as tall as its content there is nothing to scroll, so # links ask the page to scroll.
   document.addEventListener('click', function (event) {
     var link = event.target && event.target.closest ? event.target.closest('a[href^="#"]') : null;

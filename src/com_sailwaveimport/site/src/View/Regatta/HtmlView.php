@@ -32,6 +32,9 @@ class HtmlView extends BaseHtmlView
     /** Screen width in pixels below which the results fill the screen; 0 for never. */
     public int $fullWidthBelow = 0;
 
+    /** Keep the rank and skipper in view while the table scrolls sideways. */
+    public bool $freezeColumns = true;
+
     public function display($tpl = null): void
     {
         $app   = Factory::getApplication();
@@ -47,6 +50,7 @@ class HtmlView extends BaseHtmlView
         Gate::enforce($app, $access->canView((int) $regatta->season, $app->getIdentity()));
 
         $this->regatta        = $regatta;
+        $this->freezeColumns  = (bool) ComponentHelper::getParams('com_sailwaveimport')->get('freeze_columns', 1);
         $this->fullWidthBelow = max(0, (int) ComponentHelper::getParams('com_sailwaveimport')->get('full_width_below', 1200));
         $this->upload  = $store->findCurrent((int) $regatta->id);
 
