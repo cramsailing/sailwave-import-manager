@@ -84,7 +84,7 @@ Upload each with the form, review, publish, then open the public page.
 | [ ] | A non-Sailwave file sent by FTP produces the "not accepted" email | |
 | [ ] | Taken files appear in the hidden `.taken` folder and not in the sender's folder | |
 | [ ] | Sailwave shows each error message from [ftp-setup.md](ftp-setup.md) when you make the mistake on purpose: wrong port, wrong server name, wrong password. Note the exact wording | |
-| [ ] | **Open question:** when the login works but the folder cannot be written, does Sailwave show anything? | |
+| [x] | **Open question answered:** when the login works but the folder cannot be written, Sailwave shows "File upload failed - (The specified file name contains invalid characters or is too long)" and nothing arrives | Misleading text; added to the error table |
 
 ## 7. Cron
 
@@ -164,7 +164,9 @@ Joomla 6.2 on PHP 8.5, behind Cloudflare, one shared host with the live site. No
 | Earlier season, visitor | Pass: redirected to log in with the right notice; the framed file is refused; not listed |
 | Visitor refused the Post Results screen and previews | Pass |
 
-Not yet done: isolation probe on the host, the upload-form rate limit, a plain member (not an administrator) signing in, automatic posting on the host, a real cron job, the Sailwave error messages made on purpose, an interrupted upload, a non-Sailwave file by FTP, phone width, and the second-PC test.
+Also passed since: automatic posting on the host (a clean file went live by itself; the same file made provisional was held, with the right emails), the three Sailwave error messages (no surprises) and the write-failure message.
+
+Not yet done: isolation probe on the host, the upload-form rate limit, a plain member (not an administrator) signing in, a real cron job, an interrupted upload, a non-Sailwave file by FTP, phone width, and the second-PC test.
 
 ### What the session found
 

@@ -26,10 +26,11 @@ Sending the same file name again replaces the earlier copy in the inbox. That is
 | Connection refused | Wrong port | Check the port. For secure FTP add 10000 to the host's port |
 | Hostname could not be resolved | Wrong server name, or the PC has no internet | Check the spelling and the connection |
 | Unable to authenticate the specified user | Wrong user name or password (Sailwave does not say which) | Retype both. Passwords are case sensitive |
+| File upload failed - (The specified file name contains invalid characters or is too long) | **Misleading.** The login worked but the server refused to write the file: the account's folder is missing, wrong or not writable. The file name is fine | Do not rename the file. Tell the website person that uploads are refused. Nothing reached the site |
 
 ## If there is no error but nothing arrives
 
 - Wait a few minutes: a file is only picked up once it has not changed for a minute or so.
-- A login that works but cannot write is not reported clearly by Sailwave. If no "waiting" email arrives in about ten minutes, tell the website person.
+- A login that works but cannot write shows the file-name error in the table above, which is misleading. If you see it, or if no "waiting" email arrives in about ten minutes, tell the website person.
 - An email "A results file was not accepted" means the file was received but is not a Sailwave results page (for example a page saved from a browser). Publish again with Results or Results V2.
 - The same file sent twice produces one entry only. If you changed nothing, there is nothing new to confirm.
