@@ -170,7 +170,9 @@ Also passed since: a real cron job on the host (one line, every minute, calling 
 
 Also passed since, with throwaway accounts (an ordinary Member and an Officer, neither an administrator): the Member is refused the Post Results screen, upload form and review page (403); after the Officers group was given "Confirm and publish" on the options Permissions tab, the Officer could open them, publish a waiting file and assign and publish another to a different regatta; the Member sees the earlier season's page and file, the guest is sent to log in and refused the file, and everyone sees the current season. Note: a fresh site gives nobody the posting permission until the options are set.
 
-Not yet done: an interrupted upload, phone width, and the second-PC test.
+Also passed: an interrupted upload on the host (a real file written in four chunks, 15 seconds apart: skipped while half written and while inside the wait, taken once at full size afterwards).
+
+Not yet done: phone width and the second-PC test (both need a person).
 
 ### What the session found
 
