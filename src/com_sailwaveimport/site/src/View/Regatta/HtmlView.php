@@ -29,6 +29,9 @@ class HtmlView extends BaseHtmlView
 
     public string $frameUrl = '';
 
+    /** Screen width in pixels below which the results fill the screen; 0 for never. */
+    public int $fullWidthBelow = 0;
+
     public function display($tpl = null): void
     {
         $app   = Factory::getApplication();
@@ -43,7 +46,8 @@ class HtmlView extends BaseHtmlView
         $access = new ResultsAccess($store, ComponentHelper::getParams('com_sailwaveimport'));
         Gate::enforce($app, $access->canView((int) $regatta->season, $app->getIdentity()));
 
-        $this->regatta = $regatta;
+        $this->regatta        = $regatta;
+        $this->fullWidthBelow = max(0, (int) ComponentHelper::getParams('com_sailwaveimport')->get('full_width_below', 1000));
         $this->upload  = $store->findCurrent((int) $regatta->id);
 
         if ($this->upload) {

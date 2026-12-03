@@ -12,6 +12,14 @@ use Joomla\CMS\Language\Text;
 
 /** @var \SailwaveImportManager\Component\SailwaveImport\Site\View\Regatta\HtmlView $this */
 ?>
+<?php if ($this->upload && $this->fullWidthBelow > 0) : ?>
+<style>
+@media (max-width: <?php echo (int) $this->fullWidthBelow; ?>px) {
+    .sailwave-regatta { width: 100vw; margin-left: calc(50% - 50vw); max-width: 100vw; }
+    .sailwave-regatta h1 { padding: 0 .75rem; }
+}
+</style>
+<?php endif; ?>
 <div class="sailwave-regatta">
     <h1><?php echo $this->escape($this->regatta->name); ?></h1>
     <?php if (!$this->upload) : ?>
