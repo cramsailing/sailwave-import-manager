@@ -17,11 +17,11 @@ use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 $posted = count(array_filter($this->regattas, static fn ($r) => (bool) $r->has_results));
 ?>
 <div class="swi sailwave-results">
-    <h1><?php echo Text::sprintf('COM_SAILWAVEIMPORT_SEASON_RESULTS', (int) $this->season); ?></h1>
+    <h1><?php echo Text::_('COM_SAILWAVEIMPORT_SEASON_RESULTS'); ?></h1>
     <?php if ($this->regattas === []) : ?>
         <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_NO_REGATTAS'); ?></div>
     <?php else : ?>
-        <p class="swi-muted"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_POSTED_COUNT', $posted, count($this->regattas)); ?></p>
+        <p class="swi-muted"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_POSTED_COUNT', $posted, count($this->regattas), (int) $this->season); ?></p>
         <ul class="swi-list swi-events">
             <?php foreach ($this->regattas as $regatta) : ?>
                 <?php
