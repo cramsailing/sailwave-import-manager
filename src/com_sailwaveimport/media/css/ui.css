@@ -31,7 +31,8 @@
 .swi .swi-small { font-size: .875rem; }
 
 .swi-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
-.swi-head > div { min-width: 0; }
+.swi-head > div { flex: 1 1 20rem; min-width: 0; }
+.swi-head > .swi-btn { flex: none; }
 .swi-back { display: inline-block; margin-bottom: .75rem; text-decoration: none; font-size: .9rem; }
 .swi-back:hover { text-decoration: underline; }
 
@@ -63,6 +64,13 @@
 .swi-chip--bad { background: var(--swi-bad-bg); color: var(--swi-bad); }
 .swi-chip--info { background: var(--swi-info-bg); color: var(--swi-accent); }
 .swi-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--swi-accent); color: #fff; font-size: .8rem; }
+
+/* Posting mode badge */
+.swi .swi-mode { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .35rem 0 .75rem; padding: .3rem .8rem; border-radius: 999px; font-size: .9rem; }
+.swi .swi-mode--manual { background: var(--swi-info-bg); color: #163e6b; }
+.swi .swi-mode--auto { background: var(--swi-warn-bg); color: #5c3700; }
+.swi-mode__dot { width: .65rem; height: .65rem; border-radius: 50%; background: currentColor; }
+.swi-mode__hint { opacity: .85; }
 
 /* Cards */
 .swi-card { margin: 0 0 .75rem; padding: 1rem 1.25rem; border: 1px solid var(--swi-line); border-radius: .75rem; background: #fff; box-shadow: 0 1px 2px rgba(20, 40, 60, .05); }
