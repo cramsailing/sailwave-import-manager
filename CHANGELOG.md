@@ -6,6 +6,7 @@
 - Phone: new option "Use the full screen width below (pixels)", default 1200, so results fill the screen (with a small margin) instead of the site template's narrow content column, on phones and tablets. 0 turns it off.
 - Wide tables: the rank and skipper columns stay in view while the table scrolls sideways (option "Keep rank and skipper in view", on by default).
 - Public pages restyled: the season list shows each regatta with its date, fleets, entries and Final or Provisional; a regatta page has a heading with status, posting time, a link back to the list and a "Full Screen" button.
+- The results list links to past seasons, and a past season links back to the current one.
 - Fixed: regatta dates showed a day early on sites west of UTC.
 
 ## 0.1.0 (unreleased)

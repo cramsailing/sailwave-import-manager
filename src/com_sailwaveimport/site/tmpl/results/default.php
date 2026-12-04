@@ -63,4 +63,24 @@ $posted = count(array_filter($this->regattas, static fn ($r) => (bool) $r->has_r
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
+    <?php
+    $past    = array_values(array_filter($this->otherSeasons, fn (int $year): bool => $year < $this->currentSeason));
+    $viewing = $this->season !== $this->currentSeason;
+    ?>
+    <?php if ($past !== [] || $viewing) : ?>
+        <nav class="swi-seasons" aria-label="<?php echo Text::_('COM_SAILWAVEIMPORT_PAST_SEASONS'); ?>">
+            <?php if ($viewing) : ?>
+                <a class="swi-btn swi-btn--small swi-btn--primary" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=results'); ?>"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_CURRENT_SEASON', $this->currentSeason); ?></a>
+            <?php endif; ?>
+            <?php if ($past !== []) : ?>
+                <h2><?php echo Text::_('COM_SAILWAVEIMPORT_PAST_SEASONS'); ?></h2>
+                <?php foreach ($past as $year) : ?>
+                    <a class="swi-btn swi-btn--small" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=season&season=' . $year); ?>"><?php echo $year; ?></a>
+                <?php endforeach; ?>
+                <?php if ($this->earlierLocked) : ?>
+                    <span class="swi-muted swi-small"><?php echo Text::_('COM_SAILWAVEIMPORT_MEMBERS_ONLY'); ?></span>
+                <?php endif; ?>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
 </div>

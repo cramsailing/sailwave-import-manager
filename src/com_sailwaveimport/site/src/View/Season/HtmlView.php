@@ -26,6 +26,14 @@ class HtmlView extends BaseHtmlView
     /** @var list<object> */
     public array $regattas = [];
 
+    public int $currentSeason = 0;
+
+    /** @var list<int> Other seasons to offer, newest first. */
+    public array $otherSeasons = [];
+
+    /** True when this visitor would have to sign in to see earlier seasons. */
+    public bool $earlierLocked = false;
+
     public function display($tpl = null): void
     {
         $app          = Factory::getApplication();
@@ -40,6 +48,15 @@ class HtmlView extends BaseHtmlView
         if ($this->regattas === []) {
             throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
+
+        $this->currentSeason = $access->currentSeason();
+        // The current season and earlier ones; a season still being prepared is not offered.
+        $this->otherSeasons = array_values(array_filter(
+            array_map('intval', $store->publishedSeasons()),
+            fn (int $year): bool => $year <= $this->currentSeason && $year !== $this->season
+        ));
+        rsort($this->otherSeasons);
+        $this->earlierLocked = !$access->canView($this->currentSeason - 1, Factory::getApplication()->getIdentity());
 
         Ui::load($this->getDocument());
 

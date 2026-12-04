@@ -26,12 +26,29 @@ class HtmlView extends BaseHtmlView
     /** @var list<object> */
     public array $regattas = [];
 
+    public int $currentSeason = 0;
+
+    /** @var list<int> Other seasons to offer, newest first. */
+    public array $otherSeasons = [];
+
+    /** True when this visitor would have to sign in to see earlier seasons. */
+    public bool $earlierLocked = false;
+
     public function display($tpl = null): void
     {
         $store        = new UploadStore(Factory::getContainer()->get(DatabaseInterface::class));
         $access       = new ResultsAccess($store, ComponentHelper::getParams('com_sailwaveimport'));
         $this->season = $access->currentSeason();
         $this->regattas = $store->regattasForSeason($this->season);
+
+        $this->currentSeason = $access->currentSeason();
+        // The current season and earlier ones; a season still being prepared is not offered.
+        $this->otherSeasons = array_values(array_filter(
+            array_map('intval', $store->publishedSeasons()),
+            fn (int $year): bool => $year <= $this->currentSeason && $year !== $this->season
+        ));
+        rsort($this->otherSeasons);
+        $this->earlierLocked = !$access->canView($this->currentSeason - 1, Factory::getApplication()->getIdentity());
 
         Ui::load($this->getDocument());
 

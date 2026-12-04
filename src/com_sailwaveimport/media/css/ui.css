@@ -169,3 +169,5 @@
 }
 /* A link styled as a solid button keeps its white text over the link colour. */
 .swi a.swi-btn--primary, .swi a.swi-btn--primary:hover, .swi a.swi-btn--primary:visited { color: #fff; }
+.swi-seasons { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1.5rem; }
+.swi .swi-seasons h2 { margin: 0; font-size: 1.05rem; }
