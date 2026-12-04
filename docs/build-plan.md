@@ -124,4 +124,8 @@ Notes for later steps:
 ## Roadmap
 
 - **Bring in results that predate this system.** Seasons from before the component stay where the site already keeps them (its own past-results pages and menu). A later version could import or link them, so every season is reached from one place. Open questions: whether the original Sailwave files still exist, and what to do with results that exist only as articles or PDFs.
-
+- **Update server, so Joomla offers upgrades itself.** Today an upgrade is a manual zip upload. Options:
+  - *Static update XML in this repository* (`<updateservers>` in the package manifest, pointing at a raw file; the zip stays on the release page, with its SHA-256 in the XML). No hosting to run; each release adds one entry. The likely first choice.
+  - *The same XML on GitHub Pages.* A stable address of the project's own, which can move hosts later, for a little more setup.
+  - *XML attached to the latest release.* Nothing to commit, but the "latest" address skips pre-releases and depends on every release carrying the file.
+  - Whichever is chosen: the address is built into installed sites, so it must stay put; stability tags in the XML let sites ignore pre-releases; and the release script should write the entry so version and checksum cannot drift.

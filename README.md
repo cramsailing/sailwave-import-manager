@@ -2,7 +2,7 @@
 
 A Joomla extension that gets a sailing club's [Sailwave](https://www.sailwave.com) results onto its website exactly as Sailwave made them, without copying, pasting or editing HTML.
 
-**Status: version 0.1.1, tested on a club development site (see [`docs/club-test-checklist.md`](docs/club-test-checklist.md); the second-PC setup test remains).** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Automatic posting is optional. Setup is in [`docs/install.md`](docs/install.md); the scorer's side is in [`docs/ftp-setup.md`](docs/ftp-setup.md) and [`docs/scorer-checklist.md`](docs/scorer-checklist.md). The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md).
+**Status: version 0.2.0, a pre-release. Tested on a club development site (see [`docs/club-test-checklist.md`](docs/club-test-checklist.md)); not yet proven on a live site.** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Automatic posting is optional. Setup is in [`docs/install.md`](docs/install.md); the scorer's side is in [`docs/ftp-setup.md`](docs/ftp-setup.md) and [`docs/scorer-checklist.md`](docs/scorer-checklist.md). The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md).
 
 ## The idea
 

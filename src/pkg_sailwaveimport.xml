@@ -6,7 +6,7 @@
 	<creationDate>2026-12</creationDate>
 	<copyright>(C) 2026 Sailwave Import Manager contributors</copyright>
 	<license>GNU General Public License version 2 or later</license>
-	<version>0.1.1</version>
+	<version>0.2.0</version>
 	<description>PKG_SAILWAVEIMPORT_XML_DESCRIPTION</description>
 	<scriptfile>pkg_script.php</scriptfile>
 	<files folder="packages">

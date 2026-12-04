@@ -1,22 +1,22 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.2.0 (2026-12-04, pre-release)
 
-- Phone: the framed results page no longer scrolls sideways on its own. The frame is sized to the table's right edge plus the page margin, and scrolling inside the frame is switched off, so one swipe moves the outer box.
-- Phone: new option "Use the full screen width below (pixels)", default 1200, so results fill the screen (with a small margin) instead of the site template's narrow content column, on phones and tablets. 0 turns it off.
-- Wide tables: the rank and skipper columns stay in view while the table scrolls sideways (option "Keep rank and skipper in view", on by default).
-- Public pages restyled: the season list shows each regatta with its date, fleets, entries and Final or Provisional; a regatta page has a heading with status, posting time, a link back to the list and a "Full Screen" button.
-- The results list links to past seasons, and a past season links back to the current one.
-- Fixed: regatta dates showed a day early on sites west of UTC.
-
-## 0.1.0 (unreleased)
-
-First version.
+First published version.
 
 - Upload form, FTP inbox pickup (Joomla scheduler task or cron) and the Post Results screen.
-- Checks on every file: Sailwave output, size, regatta match, fewer races, final turning provisional.
-- Files stored unchanged and shown in a sandboxed frame; fixed address per regatta.
+- Checks on every file: Sailwave output, size, regatta match, fewer races, older than the live version, final turning provisional.
+- Files stored unchanged and shown in a sandboxed frame; a fixed address per regatta.
 - Publish, replace and put the old one back; versions kept per regatta.
 - Emails for arrival, rejection and posting.
 - Optional automatic posting of clean FTP files.
+- Public season list with date, fleets, entries and Final or Provisional; links to past seasons.
 - Current season public; earlier seasons need a configured access level.
+- Phones and tablets: results use the screen width, and the rank and skipper columns stay in view while a wide table scrolls.
+- Scorer's instructions in short, plain steps.
+
+### Known limits
+
+- A wide results table cannot be zoomed out to show every column at once on a phone.
+- Results from before this system are not imported.
+- There is no update server: upgrade by installing the new zip over the old one.
