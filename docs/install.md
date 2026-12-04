@@ -39,7 +39,7 @@ Nothing is sent and nothing is public until you set recipients and permissions.
 
 ## 4. Regattas
 
-**Components → Sailwave Import → Regattas**. For each regatta set the season, name, date and a short address word. The address becomes fixed once a file has been posted, so links never change. Fill **match text** with a word from the event or venue name that appears in the Sailwave file. A file matches when its event or venue contains that text. If two regattas could match, the file waits unassigned and the person confirming chooses.
+**Components → Sailwave Import → Regattas**. For each regatta set the season, name, date and a short address word. The address becomes fixed once a file has been posted, so links never change. **Type the address word yourself, without the year** (`tawas`, not `tawas-2026`): the season is already part of the address, and a word left empty is built from the name, year and all. The same word can be used again each season. Fill **match text** with a word from the event or venue name that appears in the Sailwave file. A file matches when its event or venue contains that text. If two regattas could match, the file waits unassigned and the person confirming chooses.
 
 ## 5. Menu items
 

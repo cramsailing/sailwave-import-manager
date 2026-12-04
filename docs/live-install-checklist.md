@@ -49,7 +49,7 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 
 **Components → Sailwave Import → Regattas**
 
-- [ ] Add each regatta of the season: season, name, date, address word, match text, published.
+- [ ] Add each regatta of the season: season, name, date, address word (without the year), match text, published.
 - [ ] Check that no two regattas' match texts could match the same file.
 
 ## Menu items
