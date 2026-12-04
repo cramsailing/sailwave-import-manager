@@ -1,37 +1,65 @@
-# FTP setup for Sailwave
+# Send results from Sailwave to the website
 
-For the scorer, once per scoring PC. Sailwave keeps its FTP settings on the PC, not in the series file, so a second PC needs the same steps.
+For the scorer. The scorer must be able to publish results on the website.
 
-## What to ask the website person for
+Get these items from the website administrator before you start:
 
 - Server name (for example `ftp.example.org`)
-- User name and password for your sender account
-- Whether to use secure FTP, and the port (this goes in Setup → Global Options → FTP)
+- User name
+- Password
+- Port number for secure FTP (for example `10021`)
 
-## Steps
+## A. Set up the PC (one time on each PC)
 
-1. **Enter the FTP settings once.** In Sailwave choose **Setup → Global Options** and open the **FTP** tab. Enter the server, user name and password. **Port:** for plain FTP leave it at 21. For secure FTP (explicit FTPS), enter the real port **plus 10000**: if the host's port is 21, enter 10021. Leave the folder empty unless told otherwise. These settings are kept on this PC, not in the series file.
-2. Open the **Publish** menu and choose **Results...** (Ctrl+P) or **Results V2...**. Do not choose "Results for a blog...": the site cannot confirm the event from it. Choose what to publish on the first page (**Publish web page :: results options**) and click **Next**.
-3. On the second page (**Publish web page :: destination options**), leave **Style** as you normally use it and set **Destination** to **A website using FTP/SFTP/SSH/FTPS**. The page says where the file will go ("Will be uploaded to ..."), and the button on it opens the connection settings from step 1 if you need to change them. The **Filename** box shows the name the file will have (for example `26-Caseville.htm`).
-4. Click **Publish**. Within a few seconds Sailwave shows a **Message...** box. Success says **"Page uploaded. You can publicise the page using this address:-"** followed by the file name. The address is only the file name; it is not a web page, so ignore the suggestion to publicise it. Click **OK**. A failure shows a similar box with an error message: see the table below.
-5. Wait for the email "Results are waiting" or ask the person who confirms to look at **Post Results**. Nothing is public until they confirm (unless the club has switched on automatic posting).
+1. In Sailwave, select **Setup → Global Options**.
+2. Open the **FTP** tab.
+3. Type the server name, the user name and the password.
+4. Type the port number in the **Port** box. Do not leave this box empty. An empty box sends your password without encryption.
+5. Leave all other boxes empty. Do not select the passive transfer box.
 
-Sending the same file name again replaces the earlier copy in the inbox. That is fine: the site keeps every version it has taken.
+For secure FTP (explicit FTPS), Sailwave uses the usual port number plus 10000. If the usual port is 21, type `10021`.
 
-## If Sailwave shows an error
+## B. Send the results
 
-These appear in the same **Message...** box instead of "Page uploaded".
+1. Select **Publish → Results...** or **Publish → Results V2...**. Do not select **Results for a blog...**.
+2. Select the items to publish. Click **Next**.
+3. Set **Style** and **Effects** to the club settings.
+4. Set **Destination** to **A website using FTP/SFTP/SSH/FTPS**.
+5. Type a name in the **Filename** box.
+6. Click **Publish**.
+7. If a message says that the connection can take a few seconds, click **OK**.
+8. Make sure that the message says **Page uploaded**. Click **OK**.
 
-| Message | What it means | What to do |
+The message shows only the file name. It is not a web address.
+
+## C. Publish the results on the website
+
+Nothing is public until you do these steps. (If the club uses automatic posting, a good file becomes public without them.)
+
+1. Wait for the email **Results are waiting**. This takes a few minutes.
+2. Click the link in the email. Log in.
+3. Click **Check and publish**.
+4. If the website asks for the regatta, select it.
+5. Read the messages. Examine the results.
+6. If the website asks you to confirm the warnings, select the box only if the file is correct.
+7. Click **Publish these results**.
+
+If the file is wrong, do not publish it. Correct it in Sailwave and do part B again.
+
+If you publish the wrong results, open **Post Results** and click **Put the old one back**.
+
+## If a problem occurs
+
+Do not change the file name to correct an error.
+
+| Message or problem | Cause | Action |
 |---|---|---|
-| Connection refused | Wrong port | Check the port. For secure FTP add 10000 to the host's port |
-| Hostname could not be resolved | Wrong server name, or the PC has no internet | Check the spelling and the connection |
-| Unable to authenticate the specified user | Wrong user name or password (Sailwave does not say which) | Retype both. Passwords are case sensitive |
-| File upload failed - (The specified file name contains invalid characters or is too long) | **Misleading.** The login worked but the server refused to write the file: the account's folder is missing, wrong or not writable. The file name is fine | Do not rename the file. Tell the website person that uploads are refused. Nothing reached the site |
+| Connection refused | The port number is wrong | Correct the **Port** box |
+| Hostname could not be resolved | The server name is wrong, or there is no internet | Check the server name and the connection |
+| Unable to authenticate the specified user | The user name or password is wrong | Type both again. Capital letters are important |
+| File upload failed - (The specified file name contains invalid characters or is too long) | The server cannot save the file. The file name is not the problem | Tell the website administrator |
+| No email after 10 minutes | The file did not arrive, or the email did not | Open **Post Results**. If the file is not there, tell the website administrator |
+| Email **A results file was not accepted** | The file is not a Sailwave results page | Do part B again. Select **Results...** or **Results V2...** |
+| FTP does not work on this network | The network stops FTP | In part B, save the file on the PC. Then open **Post Results**, click **Upload a file** and do part C from step 4 |
 
-## If there is no error but nothing arrives
-
-- Wait a few minutes: a file is only picked up once it has not changed for a minute or so.
-- A login that works but cannot write shows the file-name error in the table above, which is misleading. If you see it, or if no "waiting" email arrives in about ten minutes, tell the website person.
-- An email "A results file was not accepted" means the file was received but is not a Sailwave results page (for example a page saved from a browser). Publish again with Results or Results V2.
-- The same file sent twice produces one entry only. If you changed nothing, there is nothing new to confirm.
+If you send the same file two times, the website keeps one copy.

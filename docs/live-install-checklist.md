@@ -10,7 +10,7 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 - [ ] Decide who may **post** (confirm, publish, use the upload form) and who may **manage** (also restore older versions).
 - [ ] Decide who gets the "results are waiting" emails (user groups, extra addresses).
 - [ ] List the season's regattas: name, last day of the event, a short address word, and a word from the event name that Sailwave puts in its file (for example `Tawas` for "CRAM Tawas 2026").
-- [ ] Tell the scorers the date, and that their Sailwave FTP settings and publish steps change. Send them [FTP setup for Sailwave](ftp-setup.md).
+- [ ] Tell the scorers the date, and that their Sailwave FTP settings and publish steps change. Send them [Send results from Sailwave to the website](ftp-setup.md).
 - [ ] Choose a quiet time, not a race weekend.
 
 ## Back up
@@ -29,7 +29,7 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 
 - [ ] Make the inbox folder **outside** the public folder, writable by the web server. Make one sub-folder per sender.
 - [ ] Make one FTP account per sender with its home folder set to that sender's sub-folder. **Check the account's Directory before saving**: it must not be the public folder.
-- [ ] Use explicit FTPS if the host offers it. Note the port Sailwave will need (the host's port plus 10000).
+- [ ] Use explicit FTPS if the host offers it. Note the port Sailwave will need (the host's port plus 10000; scorers must not leave the Port box empty, which sends the password unencrypted).
 - [ ] Test the account with an FTP client: it can write to its folder and sees nothing else.
 
 ## Options
@@ -39,6 +39,8 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 - [ ] **Inbox folder**: the full path. It is refused if inside the website folder.
 - [ ] **Send to user groups / Also send to**: the arrival email recipients.
 - [ ] **Permissions tab**: give **Post** and **Manage** to the right groups.
+- [ ] **Each scorer** is in a group that has **Post**, and can log in and open Post Results.
+- [ ] **Each scorer** gets the arrival email (a recipient group they are in, or an address that reaches them).
 - [ ] **Post automatically**: leave on **No** for now.
 - [ ] Other options as you like: size limit, retention, versions kept, current season, access to earlier seasons, display (accent colour, full width below, frozen columns).
 - [ ] Mail: Send Mail is on in Global Configuration and the test email from there arrives.
