@@ -120,3 +120,8 @@ Notes for later steps:
 - Fine-tuning for later: warn when a file's "as of" time is older than the live version's; a "take down" action for a first automatic post; a phone layout of the results themselves (not in version 1).
 - **Zoom out to the full table on a phone (tester feedback, tabled for a later update).** The page is only as wide as the screen and the table scrolls inside a box, so a pinch cannot zoom out to see every column. Freezing the rank and skipper columns (0.1.1) helps but is not a full answer. Ideas: scale the framed table to fit the screen width with a "fit to screen" toggle, let the page be as wide as the table so the browser's own pinch zoom works, or show a fixed Rank and Skipper table beside the scrolling one (smoother than moving cells by script).
 - **Header on component pages.** On the club's template the logo sits a little further right on the component's pages than on article pages (the template styles each page's header separately). The menu itself is correct once its module is assigned to the new menu items. Worth a look when the club tunes the template.
+
+## Roadmap
+
+- **Bring in results that predate this system.** Seasons from before the component stay where the site already keeps them (its own past-results pages and menu). A later version could import or link them, so every season is reached from one place. Open questions: whether the original Sailwave files still exist, and what to do with results that exist only as articles or PDFs.
+
