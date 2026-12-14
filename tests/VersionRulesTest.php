@@ -111,4 +111,13 @@ final class VersionRulesTest extends TestCase
 
         $this->assertArrayHasKey('COM_SAILWAVEIMPORT_UPLOAD_STATE_WITHDRAWN', $ini);
     }
+
+    public function testEveryStateAfterWaitingHasAReviewPageTitle(): void
+    {
+        $ini = parse_ini_file(__DIR__ . '/../src/com_sailwaveimport/site/language/en-GB/com_sailwaveimport.ini');
+
+        foreach ([VersionRules::CURRENT, VersionRules::REPLACED, VersionRules::REJECTED, VersionRules::WITHDRAWN] as $state) {
+            $this->assertArrayHasKey('COM_SAILWAVEIMPORT_UI_V_STATE_TITLE_' . strtoupper($state), $ini, $state);
+        }
+    }
 }

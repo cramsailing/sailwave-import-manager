@@ -5,6 +5,7 @@
 - **Take down** live results from Post Results, for a wrong first post that has no earlier version to put back. The file is kept, can be put back, and is not posted again if the same file is sent again.
 - **Delete for good** a stored version that is not live, for people with the manage permission.
 - Both ask for a confirmation tick, send an email and are recorded in the component log.
+- The Take down and Delete for good buttons have an outline so they are easy to find, their panels are evenly spaced, and the file's page now says what the file is (live, an earlier version, taken down or not posted).
 
 ## 0.2.0 (2026-12-04, pre-release)
 
