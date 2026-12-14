@@ -11,6 +11,7 @@ namespace SailwaveImportManager\Component\SailwaveImport\Site\View\Post;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\OnSiteGroups;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
 
@@ -28,6 +29,15 @@ class HtmlView extends BaseHtmlView
     /** True when clean FTP files are posted without a person, so the page must not say everything waits. */
     public bool $autoPost = false;
 
+    /** @var array{attention:list<object>, recent:list<object>, next:list<object>, earlier:list<object>, later:list<object>} */
+    public array $groups = ['attention' => [], 'recent' => [], 'next' => [], 'earlier' => [], 'later' => []];
+
+    /** Days a final version must stay unchanged before it leaves Needs a look. */
+    public int $settleDays = 7;
+
+    /** @var list<int> */
+    public array $earlierSeasons = [];
+
     /** @var array<int,list<object>> Per regatta id, its earlier and taken-down versions. */
     public array $stored = [];
 
@@ -43,6 +53,17 @@ class HtmlView extends BaseHtmlView
         $this->autoPost = (bool) \Joomla\CMS\Component\ComponentHelper::getParams('com_sailwaveimport')->get('auto_post', 0);
         $this->waiting  = $service->waiting();
         $this->regattas = $service->regattas();
+        $params         = \Joomla\CMS\Component\ComponentHelper::getParams('com_sailwaveimport');
+        $this->settleDays = OnSiteGroups::settleDays($params->get('onsite_settle_days', 7));
+        $now              = Factory::getDate();
+        $this->groups     = OnSiteGroups::group(
+            $this->regattas,
+            $now->format('Y-m-d'),
+            $now->toUnix(),
+            OnSiteGroups::recentDays($params->get('onsite_recent_days', 21)),
+            $this->settleDays
+        );
+        $this->earlierSeasons = $service->earlierSeasons();
 
         foreach ($this->regattas as $r) {
             if ((int) $r->stored_count > 0) {

@@ -13,6 +13,8 @@
 			<option value="1">JYES</option>
 		</field>
 		<field name="versions_keep" type="number" label="COM_SAILWAVEIMPORT_CONFIG_VERSIONS" description="COM_SAILWAVEIMPORT_CONFIG_VERSIONS_DESC" default="5" min="1" max="100" filter="integer" validate="number" />
+		<field name="onsite_recent_days" type="number" label="COM_SAILWAVEIMPORT_CONFIG_ONSITE_RECENT" description="COM_SAILWAVEIMPORT_CONFIG_ONSITE_RECENT_DESC" default="21" min="1" max="120" filter="integer" validate="number" />
+		<field name="onsite_settle_days" type="number" label="COM_SAILWAVEIMPORT_CONFIG_ONSITE_SETTLE" description="COM_SAILWAVEIMPORT_CONFIG_ONSITE_SETTLE_DESC" default="7" min="0" max="60" filter="integer" validate="number" />
 		<field name="form_rate_limit" type="number" label="COM_SAILWAVEIMPORT_CONFIG_RATE" description="COM_SAILWAVEIMPORT_CONFIG_RATE_DESC" default="10" min="1" max="1000" filter="integer" validate="number" />
 	</fieldset>
 	<fieldset name="notifications" label="COM_SAILWAVEIMPORT_CONFIG_NOTIFY" description="COM_SAILWAVEIMPORT_CONFIG_NOTIFY_DESC">
