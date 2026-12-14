@@ -40,8 +40,15 @@ $status = static function (string $kind): string {
 
     <div class="swi-section">
         <h2><?php echo Text::_('COM_SAILWAVEIMPORT_WAITING'); ?><?php if ($this->waiting) : ?> <span class="swi-count"><?php echo count($this->waiting); ?></span><?php endif; ?></h2>
-        <a class="swi-btn swi-btn--small" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>">+ <?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a>
+        <div class="swi-actions">
+            <form action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.checknow'); ?>" method="post">
+                <?php echo HTMLHelper::_('form.token'); ?>
+                <button type="submit" class="swi-btn swi-btn--small"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_NOW'); ?></button>
+            </form>
+            <a class="swi-btn swi-btn--small" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>">+ <?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a>
+        </div>
     </div>
+    <p class="swi-muted swi-small"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_NOW_HINT'); ?></p>
     <?php if ($this->waiting === []) : ?>
         <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_ALL_CLEAR'); ?></div>
     <?php else : ?>

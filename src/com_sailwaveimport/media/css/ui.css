@@ -147,7 +147,7 @@
 @media (max-width: 640px) {
   .swi h1 { font-size: 1.5rem; }
   .swi-compare { grid-template-columns: 1fr; }
-  .swi-section .swi-btn, .swi-row .swi-btn, .swi-buttons .swi-btn, .swi-buttons form { width: 100%; }
+  .swi-section .swi-btn, .swi-section .swi-actions, .swi-section form, .swi-row .swi-btn, .swi-buttons .swi-btn, .swi-buttons form { width: 100%; }
   .swi-buttons .swi-spacer { display: none; }
   .swi-card, .swi-panel, .swi-verdict { padding: .9rem; }
   .swi-list > li { padding: .8rem .9rem; }

@@ -31,8 +31,24 @@ final class Pickup
     /** @return array<string,int|string|null> Counts for the task log. */
     public function run(?int $now = null): array
     {
-        $now    = $now ?? time();
-        $report = ['configured' => 1, 'taken' => 0, 'waiting' => 0, 'auto_posted' => 0, 'rejected' => 0, 'duplicates' => 0, 'still_arriving' => 0, 'errors' => 0, 'purged_rows' => 0, 'purged_files' => 0, 'problem' => null];
+        return $this->execute($now ?? time(), null);
+    }
+
+    /**
+     * A check started by a person from Post Results. The same run as the scheduled one, but refused while
+     * another run is going and spaced out by the "Wait between checks by hand" option, for the whole site.
+     *
+     * @return array<string,int|string|null> As run(), plus too_soon (seconds to wait) and next_ready.
+     */
+    public function runNow(?int $now = null): array
+    {
+        return $this->execute($now ?? time(), PickupGuard::manualGap($this->params->get('manual_check_seconds', 30)));
+    }
+
+    /** @return array<string,int|string|null> */
+    private function execute(int $now, ?int $manualGap): array
+    {
+        $report = ['configured' => 1, 'busy' => 0, 'too_soon' => 0, 'taken' => 0, 'waiting' => 0, 'auto_posted' => 0, 'rejected' => 0, 'duplicates' => 0, 'still_arriving' => 0, 'next_ready' => null, 'errors' => 0, 'purged_rows' => 0, 'purged_files' => 0, 'problem' => null];
         $inbox  = trim((string) $this->params->get('inbox_path', ''));
 
         if ($inbox === '') {
@@ -47,7 +63,47 @@ final class Pickup
             return $report;
         }
 
-        $scan = $this->scanner->scan($inbox, max(10, (int) $this->params->get('stability_seconds', 60)), $now);
+        if (!is_dir($inbox)) {
+            $report['problem'] = 'the inbox folder does not exist';
+
+            return $report;
+        }
+
+        // One run at a time, whether the scheduler or a person started it.
+        $guard = new PickupGuard($inbox);
+
+        if (!$guard->acquire()) {
+            $report['busy'] = 1;
+
+            return $report;
+        }
+
+        try {
+            if ($manualGap !== null) {
+                $report['too_soon'] = $guard->secondsUntilManual($manualGap, $now);
+
+                if ($report['too_soon'] > 0) {
+                    return $report;
+                }
+
+                $guard->markManual($now);
+            }
+
+            return $this->take($inbox, $now, $manualGap, $report);
+        } finally {
+            $guard->release();
+        }
+    }
+
+    /**
+     * @param array<string,int|string|null> $report
+     *
+     * @return array<string,int|string|null>
+     */
+    private function take(string $inbox, int $now, ?int $manualGap, array $report): array
+    {
+        $wait = max(10, (int) $this->params->get('stability_seconds', 60));
+        $scan = $this->scanner->scan($inbox, $wait, $now);
 
         if ($scan['problem'] !== null) {
             $report['problem'] = 'the inbox folder does not exist';
@@ -58,6 +114,9 @@ final class Pickup
         foreach ($scan['skipped'] as $skip) {
             if ($skip['reason'] === InboxScanner::UNSTABLE) {
                 $report['still_arriving']++;
+                // When the soonest of these settles. A check by hand cannot run again before its own gap.
+                $ready = max(1, $wait - max(0, $now - (int) ($skip['mtime'] ?? $now)), $manualGap ?? 0);
+                $report['next_ready'] = $report['next_ready'] === null ? $ready : min((int) $report['next_ready'], $ready);
             }
         }
 

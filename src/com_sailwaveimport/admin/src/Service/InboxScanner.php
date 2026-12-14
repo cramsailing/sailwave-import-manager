@@ -25,7 +25,9 @@ final class InboxScanner
     public const NOT_FILE = 'not a regular file';
 
     /**
-     * @return array{files:list<InboxFile>, skipped:list<array{path:string,reason:string}>, problem:?string}
+     * A file left as still arriving also carries its modified time, so the caller can say when it will be ready.
+     *
+     * @return array{files:list<InboxFile>, skipped:list<array{path:string,reason:string,mtime?:int}>, problem:?string}
      */
     public function scan(string $inbox, int $waitSeconds, int $now, int $limit = 200): array
     {
@@ -69,7 +71,7 @@ final class InboxScanner
                 $mtime = (int) filemtime($path);
 
                 if ($now - $mtime < $waitSeconds) {
-                    $out['skipped'][] = ['path' => $path, 'reason' => self::UNSTABLE];
+                    $out['skipped'][] = ['path' => $path, 'reason' => self::UNSTABLE, 'mtime' => $mtime];
 
                     continue;
                 }

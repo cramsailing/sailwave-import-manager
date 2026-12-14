@@ -38,7 +38,10 @@ final class SailwaveImport extends CMSPlugin implements SubscriberInterface
         ];
     }
 
-    /** Runs one pickup. Trouble with the inbox is a failed run so it shows in the task list. */
+    /**
+     * Runs one pickup. Trouble with the inbox is a failed run so it shows in the task list. A run that finds
+     * another one going (a person pressed Check for new files now) ends at once and counts as fine.
+     */
     protected function pickup(ExecuteTaskEvent $event): int
     {
         $report = PickupFactory::create()->run();

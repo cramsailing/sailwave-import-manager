@@ -5,6 +5,7 @@
 - **Take down** live results from Post Results, for a wrong first post that has no earlier version to put back. The file is kept, can be put back, and is not posted again if the same file is sent again.
 - **Delete for good** a stored version that is not live, for people with the manage permission.
 - Both ask for a confirmation tick, send an email and are recorded in the component log.
+- **Check for new files now** on Post Results runs the inbox pickup at once, for people who may post, instead of waiting for the next scheduled run. A file sent in the last minute is still left until it has finished arriving, and the page says when to check again. It never runs alongside a scheduled run, and it can be used once every 30 seconds for the whole site (option **Wait between checks by hand**).
 - The Take down and Delete for good buttons have an outline so they are easy to find, their panels are evenly spaced, and the file's page now says what the file is (live, an earlier version, taken down or not posted).
 
 ## 0.2.0 (2026-12-04, pre-release)

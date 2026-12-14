@@ -50,6 +50,15 @@ final class InboxScannerTest extends TestCase
         $this->assertSame(InboxScanner::UNSTABLE, $r['skipped'][0]['reason']);
     }
 
+    public function testAFileStillArrivingCarriesItsModifiedTime(): void
+    {
+        $now = time();
+        $this->file('acct1/new.html', 5);
+        $r = (new InboxScanner())->scan($this->root, 60, $now);
+
+        $this->assertEqualsWithDelta($now - 5, $r['skipped'][0]['mtime'], 1);
+    }
+
     public function testLinksDotFilesLooseFilesAndFoldersAreIgnored(): void
     {
         $outside = $this->file('secret.txt', 500);
