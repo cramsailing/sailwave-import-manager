@@ -3,6 +3,7 @@
 	<fieldset name="inbox" label="COM_SAILWAVEIMPORT_CONFIG_INBOX" description="COM_SAILWAVEIMPORT_CONFIG_INBOX_DESC">
 		<field name="inbox_path" type="text" label="COM_SAILWAVEIMPORT_CONFIG_INBOX_PATH" description="COM_SAILWAVEIMPORT_CONFIG_INBOX_PATH_DESC" default="" validate="inboxpath" size="60" />
 		<field name="stability_seconds" type="number" label="COM_SAILWAVEIMPORT_CONFIG_STABILITY" description="COM_SAILWAVEIMPORT_CONFIG_STABILITY_DESC" default="60" min="10" max="3600" filter="integer" validate="number" />
+		<field name="manual_check_seconds" type="number" label="COM_SAILWAVEIMPORT_CONFIG_MANUAL_CHECK" description="COM_SAILWAVEIMPORT_CONFIG_MANUAL_CHECK_DESC" default="30" min="10" max="3600" filter="integer" validate="number" />
 		<field name="max_file_kb" type="number" label="COM_SAILWAVEIMPORT_CONFIG_MAX_FILE" description="COM_SAILWAVEIMPORT_CONFIG_MAX_FILE_DESC" default="2048" min="10" max="20480" filter="integer" validate="number" />
 		<field name="retention_days" type="number" label="COM_SAILWAVEIMPORT_CONFIG_RETENTION" description="COM_SAILWAVEIMPORT_CONFIG_RETENTION_DESC" default="30" min="1" max="3650" filter="integer" validate="number" />
 	</fieldset>

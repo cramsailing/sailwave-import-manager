@@ -25,6 +25,7 @@ The inbox is a folder **outside the website's public folder** that the web serve
 |---|---|---|
 | Inbox folder | Full path of the inbox. Refused if it is inside the website folder. Empty means the pickup does nothing. | empty |
 | Wait before pickup | A file changed this recently is left for the next run, because it may still be arriving. | 60 s |
+| Wait between checks by hand | How often anyone on the site may press **Check for new files now** on Post Results. | 30 s |
 | Largest file | Bigger files are rejected. A typical results file is under 200 KB. | 2048 KB |
 | Keep unconfirmed and rejected files | Waiting and rejected files, and files in `.taken`, are deleted after this long. Live and replaced versions are never deleted by this. | 30 days |
 | Post automatically | **No**: every file waits for a person. **Yes**: an FTP file goes live by itself only if every check passes and it matches a regatta. Only users who may change options can change this. | No |

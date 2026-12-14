@@ -12,7 +12,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\IngestResult;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\Logging;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\PickupFactory;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\UploadService;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\CheckNowMessage;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Gate;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
 
@@ -165,6 +168,27 @@ class UploadController extends BaseController
             'COM_SAILWAVEIMPORT_DELETED',
             $this->reviewUrl($id)
         );
+    }
+
+    /**
+     * "Check for new files now": runs the inbox pickup at once instead of waiting for the scheduler.
+     * The pickup itself keeps the still-arriving wait, refuses to run alongside another run, and spaces
+     * these checks out for the whole site.
+     */
+    public function checknow(): void
+    {
+        $this->checkToken();
+        Gate::requirePost($this->app);
+
+        $report = PickupFactory::create()->runNow();
+        $counts = array_intersect_key($report, array_flip(['busy', 'too_soon', 'taken', 'waiting', 'auto_posted', 'rejected', 'duplicates', 'still_arriving', 'errors']));
+
+        Logging::action('Check for new files by user ' . (int) $this->app->getIdentity()->id . ': ' . json_encode($counts));
+
+        $message = CheckNowMessage::build($report);
+        $text    = implode(' ', array_map(static fn (array $p): string => isset($p[1]) ? Text::plural($p[0], $p[1]) : Text::_($p[0]), $message['parts']));
+
+        $this->setRedirect($this->postUrl(), $text, $message['type']);
     }
 
     /** Runs an action; a DomainException's language key is shown to the person. */

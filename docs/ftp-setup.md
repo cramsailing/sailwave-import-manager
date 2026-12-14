@@ -36,7 +36,7 @@ The message shows only the file name. It is not a web address.
 
 Nothing is public until you do these steps. (If the club uses automatic posting, a good file becomes public without them.)
 
-1. Wait for the email **Results are waiting**. This takes a few minutes.
+1. Wait for the email **Results are waiting**. This takes a few minutes. To go faster, open **Post Results** a minute after you send the file and click **Check for new files now**.
 2. Click the link in the email. Log in.
 3. Click **Check and publish**.
 4. If the website asks for the regatta, select it.
@@ -58,7 +58,7 @@ Do not change the file name to correct an error.
 | Hostname could not be resolved | The server name is wrong, or there is no internet | Check the server name and the connection |
 | Unable to authenticate the specified user | The user name or password is wrong | Type both again. Capital letters are important |
 | File upload failed - (The specified file name contains invalid characters or is too long) | The server cannot save the file. The file name is not the problem | Tell the website administrator |
-| No email after 10 minutes | The file did not arrive, or the email did not | Open **Post Results**. If the file is not there, tell the website administrator |
+| No email after 10 minutes | The file did not arrive, or the email did not | Open **Post Results** and click **Check for new files now**. If the file is still not there, tell the website administrator |
 | Email **A results file was not accepted** | The file is not a Sailwave results page | Do part B again. Select **Results...** or **Results V2...** |
 | FTP does not work on this network | The network stops FTP | In part B, save the file on the PC. Then open **Post Results**, click **Upload a file** and do part C from step 4 |
 
