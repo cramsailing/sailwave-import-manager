@@ -30,6 +30,8 @@ The inbox is a folder **outside the website's public folder** that the web serve
 | Keep unconfirmed and rejected files | Waiting and rejected files, and files in `.taken`, are deleted after this long. Live and replaced versions are never deleted by this. | 30 days |
 | Post automatically | **No**: every file waits for a person. **Yes**: an FTP file goes live by itself only if every check passes and it matches a regatta. Only users who may change options can change this. | No |
 | Versions kept per regatta | Older versions beyond this are removed. | 5 |
+| Recent on Post Results | Under **On the site**, regattas held or posted within this many days are listed under **Recent**. Older ones are folded under **Earlier this season**. | 21 days |
+| Keep a replaced regatta in view | After results are replaced, the regatta stays under **Needs a look** this long, while the old version may still need putting back. Taken-down and provisional results stay there until final results are posted. | 7 days |
 | Upload form limit | Files one person may send through the form per hour. | 10 |
 | Send to user groups / Also send to | Who gets the emails. Addresses are de-duplicated. | nobody |
 | Current season | Leave at 0 to follow the newest published season. | 0 |

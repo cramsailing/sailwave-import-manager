@@ -223,6 +223,17 @@ final class UploadService
         return $this->db->setQuery($query)->loadObjectList() ?: [];
     }
 
+    /** @return list<int> Published seasons before the current one, newest first, for the links under On the site. */
+    public function earlierSeasons(): array
+    {
+        $store   = new UploadStore($this->db);
+        $current = (new ResultsAccess($store, $this->params))->currentSeason();
+        $seasons = array_values(array_filter($store->publishedSeasons(), static fn (int $s): bool => $s < $current));
+        rsort($seasons);
+
+        return $seasons;
+    }
+
     /** The live version of a regatta as facts the checks compare with, or null. */
     public function currentFacts(int $regattaId, int $slot = 1): ?object
     {

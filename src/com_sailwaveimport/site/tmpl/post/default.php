@@ -11,6 +11,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\OnSiteGroups;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 /** @var \SailwaveImportManager\Component\SailwaveImport\Site\View\Post\HtmlView $this */
@@ -43,9 +44,9 @@ $status = static function (string $kind): string {
         <div class="swi-actions">
             <form action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.checknow'); ?>" method="post">
                 <?php echo HTMLHelper::_('form.token'); ?>
-                <button type="submit" class="swi-btn swi-btn--small"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_NOW'); ?></button>
+                <button type="submit" class="swi-btn swi-btn--small swi-btn--fill"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_NOW'); ?></button>
             </form>
-            <a class="swi-btn swi-btn--small" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>">+ <?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a>
+            <a class="swi-btn swi-btn--small swi-btn--fill" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=upload'); ?>">+ <?php echo Text::_('COM_SAILWAVEIMPORT_UPLOAD_A_FILE'); ?></a>
         </div>
     </div>
     <p class="swi-muted swi-small"><?php echo Text::_('COM_SAILWAVEIMPORT_CHECK_NOW_HINT'); ?></p>
@@ -91,12 +92,19 @@ $status = static function (string $kind): string {
 
     <h2><?php echo Text::_('COM_SAILWAVEIMPORT_LIVE'); ?></h2>
     <p class="swi-muted swi-small"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_ON_SITE_NOTE'); ?></p>
-    <?php if ($this->regattas === []) : ?>
-        <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NO_REGATTAS'); ?></div>
-    <?php else : ?>
+    <?php
+    // One regatta row: what is live, its buttons, and its newest earlier versions with the rest behind Show all.
+    $regattaList = function (array $rows) use ($status, $races): void { ?>
         <ul class="swi-list">
-            <?php foreach ($this->regattas as $r) :
-                $sum = Ui::summary($r->current_summary ?? null);
+            <?php foreach ($rows as $r) :
+                $sum      = Ui::summary($r->current_summary ?? null);
+                $versions = $this->stored[(int) $r->id] ?? [];
+                $version  = function (object $v): void { ?>
+                    <li>
+                        <a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $v->id); ?>"><?php echo $this->escape($v->original_name); ?></a>
+                        <span class="swi-muted swi-small">&middot; <?php echo Text::_($v->state === 'withdrawn' ? 'COM_SAILWAVEIMPORT_UI_TAKEN_DOWN' : 'COM_SAILWAVEIMPORT_UI_REPLACED'); ?> <?php echo Ui::ago($v->decided ?: $v->received); ?></span>
+                    </li>
+                <?php };
                 ?>
                 <li>
                     <div>
@@ -125,21 +133,63 @@ $status = static function (string $kind): string {
                             </form>
                         <?php endif; ?>
                     </div>
-                    <?php if (!empty($this->stored[(int) $r->id])) : ?>
+                    <?php if ($versions !== []) : ?>
                         <details class="swi-versions">
-                            <summary class="swi-muted swi-small"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_STORED_VERSIONS', count($this->stored[(int) $r->id])); ?></summary>
+                            <summary class="swi-muted swi-small"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_STORED_VERSIONS', count($versions)); ?></summary>
                             <ul>
-                                <?php foreach ($this->stored[(int) $r->id] as $v) : ?>
-                                    <li>
-                                        <a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $v->id); ?>"><?php echo $this->escape($v->original_name); ?></a>
-                                        <span class="swi-muted swi-small">&middot; <?php echo Text::_($v->state === 'withdrawn' ? 'COM_SAILWAVEIMPORT_UI_TAKEN_DOWN' : 'COM_SAILWAVEIMPORT_UI_REPLACED'); ?> <?php echo Ui::ago($v->decided ?: $v->received); ?></span>
-                                    </li>
-                                <?php endforeach; ?>
+                                <?php foreach (array_slice($versions, 0, OnSiteGroups::VERSIONS_SHOWN) as $v) {
+                                    $version($v);
+                                } ?>
                             </ul>
+                            <?php if (count($versions) > OnSiteGroups::VERSIONS_SHOWN) : ?>
+                                <details class="swi-versions-more">
+                                    <summary class="swi-muted swi-small"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_SHOW_ALL_VERSIONS', count($versions)); ?></summary>
+                                    <ul>
+                                        <?php foreach (array_slice($versions, OnSiteGroups::VERSIONS_SHOWN) as $v) {
+                                            $version($v);
+                                        } ?>
+                                    </ul>
+                                </details>
+                            <?php endif; ?>
                         </details>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
+    <?php };
+    $g = $this->groups;
+    ?>
+    <?php if ($this->regattas === []) : ?>
+        <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NO_REGATTAS'); ?></div>
+    <?php else : ?>
+        <?php if ($g['attention']) : ?>
+            <h3 class="swi-group"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_GROUP_ATTENTION'); ?> <span class="swi-count"><?php echo count($g['attention']); ?></span></h3>
+            <p class="swi-muted swi-small"><?php echo Text::plural('COM_SAILWAVEIMPORT_UI_GROUP_ATTENTION_HINT', $this->settleDays, $this->settleDays); ?></p>
+            <?php $regattaList($g['attention']); ?>
+        <?php endif; ?>
+        <?php if ($g['recent']) : ?>
+            <h3 class="swi-group"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_GROUP_RECENT'); ?></h3>
+            <?php $regattaList($g['recent']); ?>
+        <?php endif; ?>
+        <?php if ($g['next']) : ?>
+            <h3 class="swi-group"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_GROUP_NEXT'); ?></h3>
+            <?php $regattaList($g['next']); ?>
+        <?php endif; ?>
+        <?php if ($g['attention'] === [] && $g['recent'] === [] && $g['next'] === []) : ?>
+            <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_GROUP_QUIET'); ?></div>
+        <?php endif; ?>
+        <?php foreach (['earlier' => 'COM_SAILWAVEIMPORT_UI_GROUP_EARLIER', 'later' => 'COM_SAILWAVEIMPORT_UI_GROUP_LATER'] as $key => $label) : ?>
+            <?php if ($g[$key]) : ?>
+                <details class="swi-fold">
+                    <summary><?php echo Text::sprintf($label, count($g[$key])); ?></summary>
+                    <?php $regattaList($g[$key]); ?>
+                </details>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
+    <?php if ($this->earlierSeasons) : ?>
+        <p class="swi-muted swi-small swi-seasons"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_EARLIER_SEASONS'); ?>
+            <?php foreach ($this->earlierSeasons as $i => $year) : ?><?php echo $i ? ' &middot; ' : ' '; ?><a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=season&season=' . (int) $year); ?>"><?php echo (int) $year; ?></a><?php endforeach; ?>
+        </p>
     <?php endif; ?>
 </div>
