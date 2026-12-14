@@ -52,6 +52,9 @@
 .swi .swi-btn--big { min-height: 3.1rem; padding: .6rem 1.6rem; font-size: 1.05rem; }
 .swi .swi-btn--quiet { border-color: transparent; background: transparent; }
 .swi .swi-btn--small { min-height: 2.25rem; padding: .3rem .8rem; font-size: .9rem; }
+/* Light blue fill for everyday actions that should stand out a little more than a plain button. */
+.swi .swi-btn--fill { background: #dce8f6; background: color-mix(in srgb, var(--swi-accent) 15%, #fff); }
+.swi .swi-btn--fill:hover { background: #c6daf1; background: color-mix(in srgb, var(--swi-accent) 25%, #fff); }
 .swi .swi-btn--danger { border-color: transparent; background: transparent; color: var(--swi-bad); font-weight: 500; }
 .swi .swi-btn--danger:hover { background: var(--swi-bad-bg); }
 .swi .swi-btn--danger-outline { border-color: var(--swi-bad); background: #fff; color: var(--swi-bad); }
