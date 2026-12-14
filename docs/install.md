@@ -33,7 +33,7 @@ The inbox is a folder **outside the website's public folder** that the web serve
 | Send to user groups / Also send to | Who gets the emails. Addresses are de-duplicated. | nobody |
 | Current season | Leave at 0 to follow the newest published season. | 0 |
 | Access for earlier seasons | Joomla access level needed to see seasons before the current one. | Registered |
-| Permissions tab | **Post** lets a group confirm, publish, use the upload form and put the last version back. **Manage** also restores older versions. Give these to the officers who confirm results. | nobody |
+| Permissions tab | **Post** lets a group confirm, publish, use the upload form, put the last version back and take live results down. **Manage** also restores older versions and deletes stored files for good. Give these to the officers who confirm results. | nobody |
 
 Nothing is sent and nothing is public until you set recipients and permissions.
 

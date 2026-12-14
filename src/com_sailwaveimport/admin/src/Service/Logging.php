@@ -17,6 +17,7 @@ use Joomla\CMS\Log\Log;
 /**
  * Makes the component's own warnings land in a log file (Joomla's logs folder, com_sailwaveimport.php).
  * Without this, a failed email or a file the pickup could not take is dropped without a trace.
+ * Take-downs, put-backs and deletions are recorded there too, by upload, regatta and user number.
  */
 final class Logging
 {
@@ -30,7 +31,7 @@ final class Logging
             return;
         }
 
-        Log::addLogger(['text_file' => 'com_sailwaveimport.php'], Log::WARNING | Log::ERROR, [self::CATEGORY]);
+        Log::addLogger(['text_file' => 'com_sailwaveimport.php'], Log::NOTICE | Log::WARNING | Log::ERROR, [self::CATEGORY]);
         self::$ready = true;
     }
 
@@ -38,5 +39,12 @@ final class Logging
     {
         self::register();
         Log::add($message, Log::WARNING, self::CATEGORY);
+    }
+
+    /** A record of a person's action on a published file (put back, taken down, deleted), with ids only. */
+    public static function action(string $message): void
+    {
+        self::register();
+        Log::add($message, Log::NOTICE, self::CATEGORY);
     }
 }

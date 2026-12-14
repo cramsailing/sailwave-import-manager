@@ -143,6 +143,47 @@ $live      = $this->current;
         </form>
     <?php endif; ?>
 
+    <?php if ($u->state === 'current') : ?>
+        <form class="swi-panel" action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.takedown'); ?>" method="post">
+            <input type="hidden" name="id" value="<?php echo (int) $u->id; ?>">
+            <h2><?php echo Text::_('COM_SAILWAVEIMPORT_UI_TAKE_DOWN_TITLE'); ?></h2>
+            <p class="swi-muted"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_TAKE_DOWN_TEXT'); ?></p>
+            <label class="swi-check" for="sw-confirm-down">
+                <input type="checkbox" id="sw-confirm-down" name="confirm" value="1" required>
+                <span><?php echo Text::_('COM_SAILWAVEIMPORT_UI_TAKE_DOWN_CONFIRM'); ?></span>
+            </label>
+            <?php echo HTMLHelper::_('form.token'); ?>
+            <div class="swi-buttons">
+                <button type="submit" class="swi-btn swi-btn--danger"><?php echo Text::_('COM_SAILWAVEIMPORT_TAKE_DOWN'); ?></button>
+            </div>
+        </form>
+    <?php elseif (in_array($u->state, ['replaced', 'withdrawn'], true)) : ?>
+        <form class="swi-panel" action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.restore'); ?>" method="post">
+            <input type="hidden" name="id" value="<?php echo (int) $u->id; ?>">
+            <p class="swi-muted"><?php echo Text::_($u->state === 'withdrawn' ? 'COM_SAILWAVEIMPORT_UI_PUT_BACK_WITHDRAWN_TEXT' : 'COM_SAILWAVEIMPORT_UI_PUT_BACK_REPLACED_TEXT'); ?></p>
+            <?php echo HTMLHelper::_('form.token'); ?>
+            <div class="swi-buttons">
+                <button type="submit" class="swi-btn swi-btn--primary"><?php echo Text::_('COM_SAILWAVEIMPORT_PUT_BACK'); ?></button>
+            </div>
+        </form>
+    <?php endif; ?>
+
+    <?php if ($this->canManage && $u->state !== 'current') : ?>
+        <form class="swi-panel" action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.delete'); ?>" method="post">
+            <input type="hidden" name="id" value="<?php echo (int) $u->id; ?>">
+            <h2><?php echo Text::_('COM_SAILWAVEIMPORT_UI_DELETE_TITLE'); ?></h2>
+            <p class="swi-muted"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_DELETE_TEXT'); ?></p>
+            <label class="swi-check" for="sw-confirm-delete">
+                <input type="checkbox" id="sw-confirm-delete" name="confirm" value="1" required>
+                <span><?php echo Text::_('COM_SAILWAVEIMPORT_UI_DELETE_CONFIRM'); ?></span>
+            </label>
+            <?php echo HTMLHelper::_('form.token'); ?>
+            <div class="swi-buttons">
+                <button type="submit" class="swi-btn swi-btn--danger"><?php echo Text::_('COM_SAILWAVEIMPORT_DELETE'); ?></button>
+            </div>
+        </form>
+    <?php endif; ?>
+
     <?php if ($this->previewUrl !== '') : ?>
         <h2><?php echo Text::_('COM_SAILWAVEIMPORT_PREVIEW'); ?></h2>
         <p class="swi-muted swi-small swi-preview-note"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_PREVIEW_NOTE'); ?></p>

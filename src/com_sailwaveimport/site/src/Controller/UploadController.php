@@ -131,6 +131,42 @@ class UploadController extends BaseController
         );
     }
 
+    /** Takes the live results off the public page. The file is kept and can be put back. */
+    public function takedown(): void
+    {
+        $service = $this->guard();
+        $id      = $this->input->getInt('id');
+        $user    = $this->app->getIdentity();
+
+        $this->run(
+            function () use ($service, $id, $user) {
+                $service->takeDown($id, (int) $user->id, $this->input->getInt('confirm') === 1);
+                Services::notifier()->takenDown($id, (string) $user->name);
+            },
+            $this->postUrl(),
+            'COM_SAILWAVEIMPORT_TAKEN_DOWN',
+            $this->reviewUrl($id)
+        );
+    }
+
+    /** Deletes a stored version that is not live, for good. Needs the manage permission as well. */
+    public function delete(): void
+    {
+        $service = $this->guard();
+        $id      = $this->input->getInt('id');
+        $user    = $this->app->getIdentity();
+
+        $this->run(
+            function () use ($service, $id, $user) {
+                $deleted = $service->delete($id, (int) $user->id, Gate::canManage($this->app), $this->input->getInt('confirm') === 1);
+                Services::notifier()->deleted($deleted, (string) $user->name);
+            },
+            $this->postUrl(),
+            'COM_SAILWAVEIMPORT_DELETED',
+            $this->reviewUrl($id)
+        );
+    }
+
     /** Runs an action; a DomainException's language key is shown to the person. */
     private function run(callable $action, string $okUrl, ?string $okMessage, ?string $failUrl = null): void
     {

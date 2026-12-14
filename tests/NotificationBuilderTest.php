@@ -54,4 +54,30 @@ final class NotificationBuilderTest extends TestCase
         $this->assertStringContainsString('PUBLISHED', $pub['subject']);
         $this->assertStringContainsString('RESTORED', $res['subject']);
     }
+
+    public function testTakenDownNamesRegattaAndWhoAndSaysHowToPutItBack(): void
+    {
+        $m = $this->builder()->takenDown(['regattaName' => 'Spring Cup', 'byName' => 'A Person', 'regattaUrl' => 'https://example.org/p', 'postUrl' => 'https://example.org/post']);
+
+        $this->assertStringContainsString('MAIL_TAKEN_DOWN_SUBJECT[Spring Cup]', $m['subject']);
+        $this->assertStringContainsString('MAIL_TAKEN_DOWN_INTRO[Spring Cup|A Person]', $m['body']);
+        $this->assertStringContainsString("MAIL_PUT_BACK\nhttps://example.org/post", $m['body']);
+    }
+
+    public function testDeletedNamesTheFileButNotItsContents(): void
+    {
+        $m = $this->builder()->deleted(['regattaName' => 'Spring Cup', 'originalName' => 'results.html', 'stateLabel' => 'replaced', 'byName' => 'A Manager']);
+
+        $this->assertStringContainsString('MAIL_DELETED_SUBJECT[Spring Cup]', $m['subject']);
+        $this->assertStringContainsString('MAIL_DELETED_INTRO[Spring Cup|A Manager]', $m['body']);
+        $this->assertStringContainsString('MAIL_FILE[results.html]', $m['body']);
+        $this->assertStringContainsString('MAIL_WAS[replaced]', $m['body']);
+    }
+
+    public function testDeletingAnUnassignedFileSaysSo(): void
+    {
+        $m = $this->builder()->deleted(['regattaName' => null, 'originalName' => 'test.html', 'stateLabel' => 'waiting', 'byName' => 'A Manager']);
+
+        $this->assertStringContainsString('MAIL_UNASSIGNED', $m['subject']);
+    }
 }

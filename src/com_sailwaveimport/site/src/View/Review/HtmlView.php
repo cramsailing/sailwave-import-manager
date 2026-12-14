@@ -19,7 +19,10 @@ use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
 
 \defined('_JEXEC') or die;
 
-/** The check: what the file is, what is wrong with it, how it will look, and the buttons to publish or discard. */
+/**
+ * The check: what the file is, what is wrong with it, how it will look, and the buttons to publish or discard.
+ * For a file that is no longer waiting it is where it is taken down, put back or deleted.
+ */
 class HtmlView extends BaseHtmlView
 {
     public object $upload;
@@ -35,6 +38,9 @@ class HtmlView extends BaseHtmlView
 
     public string $previewUrl = '';
 
+    /** True when this person may also put back older versions and delete stored ones. */
+    public bool $canManage = false;
+
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();
@@ -48,6 +54,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->upload    = $upload;
+        $this->canManage = Gate::canManage($app);
         $this->regattaId = $upload->regatta_id === null ? null : (int) $upload->regatta_id;
         $this->regattas  = $service->regattas();
 

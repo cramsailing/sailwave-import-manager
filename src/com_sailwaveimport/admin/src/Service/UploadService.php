@@ -24,7 +24,8 @@ use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Sailwa
 \defined('_JEXEC') or die;
 
 /**
- * Everything that happens to an uploaded file: arrival, review, publishing, undo and discarding.
+ * Everything that happens to an uploaded file: arrival, review, publishing, undo, taking down,
+ * discarding and deleting.
  *
  * Both the upload form and the FTP pickup call ingest(), so a file gets the same checks either way.
  * Errors that a person should read are thrown as DomainException carrying a language key.
@@ -35,6 +36,8 @@ final class UploadService
     public const CURRENT  = 'current';
     public const REPLACED = 'replaced';
     public const REJECTED = 'rejected';
+    /** Taken off the public page by a person; kept so it can be put back. */
+    public const WITHDRAWN = VersionRules::WITHDRAWN;
 
     private const NO_BYTES = ['content'];
 
@@ -56,7 +59,7 @@ final class UploadService
                 ->select($this->db->quoteName(['id', 'regatta_id']))
                 ->from($this->db->quoteName('#__sailwaveimport_uploads'))
                 ->where($this->db->quoteName('sha256') . ' = :sha')
-                ->whereIn($this->db->quoteName('state'), [self::WAITING, self::CURRENT, self::REJECTED], ParameterType::STRING)
+                ->whereIn($this->db->quoteName('state'), VersionRules::DUPLICATE_STATES, ParameterType::STRING)
                 ->order($this->db->quoteName('id') . ' DESC')
                 ->bind(':sha', $sha),
             0,
@@ -209,6 +212,8 @@ final class UploadService
             ->select('(SELECT u.id FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'replaced' ORDER BY u.decided DESC, u.id DESC LIMIT 1) AS previous_id")
             ->select('(SELECT u.summary FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' LIMIT 1) AS current_summary")
             ->select('(SELECT u.decided FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'current' LIMIT 1) AS current_decided")
+            ->select('(SELECT u.id FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state = 'withdrawn' ORDER BY u.decided DESC, u.id DESC LIMIT 1) AS withdrawn_id")
+            ->select('(SELECT COUNT(*) FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state IN ('replaced', 'withdrawn')) AS stored_count")
             ->from($this->db->quoteName('#__sailwaveimport_regattas', 'r'))
             ->where($this->db->quoteName('r.published') . ' = 1')
             ->where($this->db->quoteName('r.season') . ' >= :season')
@@ -352,22 +357,25 @@ final class UploadService
     }
 
     /**
-     * Puts an earlier version back. A person who may post can undo the latest replacement;
-     * putting back anything older needs the manage permission.
+     * Puts a stored version back on the site: an earlier (replaced) version, or one that was taken down.
+     * VersionRules says who may put back which one.
      */
     public function restore(int $uploadId, int $userId, bool $canManage): void
     {
         $upload = $this->upload($uploadId);
 
-        if (!$upload || $upload->state !== self::REPLACED || $upload->regatta_id === null) {
+        if (!$upload || $upload->regatta_id === null || !in_array($upload->state, [self::REPLACED, self::WITHDRAWN], true)) {
             throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_NOT_RESTORABLE');
         }
 
         $regattaId = (int) $upload->regatta_id;
         $slot      = (int) $upload->slot;
+        $isLatest  = $this->latestId($regattaId, $slot, (string) $upload->state) === (int) $upload->id;
+        $live      = (new UploadStore($this->db))->findCurrent($regattaId, $slot) !== null;
+        $refusal   = VersionRules::putBack((string) $upload->state, $isLatest, $live, $canManage);
 
-        if (!$canManage && $this->latestReplacedId($regattaId, $slot) !== (int) $upload->id) {
-            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_RESTORE_OLDER');
+        if ($refusal !== null) {
+            throw new \DomainException($refusal);
         }
 
         $this->db->transactionStart();
@@ -381,6 +389,78 @@ final class UploadService
 
             throw $e;
         }
+
+        Logging::action(sprintf('Put back: upload %d (regatta %d) by user %d', $uploadId, $regattaId, $userId));
+    }
+
+    /**
+     * Takes the live version off the public page. The file is kept as taken down, so it can be put back,
+     * and an identical re-send is treated as already received rather than posted again.
+     *
+     * @return int The regatta it was taken down from.
+     */
+    public function takeDown(int $uploadId, int $userId, bool $confirmed): int
+    {
+        $upload  = $this->upload($uploadId);
+        $refusal = $upload ? VersionRules::takeDown((string) $upload->state, $confirmed) : 'COM_SAILWAVEIMPORT_ERROR_NOT_LIVE';
+
+        if ($refusal !== null) {
+            throw new \DomainException($refusal);
+        }
+
+        $this->setState($uploadId, self::WITHDRAWN, $userId);
+        Logging::action(sprintf('Taken down: upload %d (regatta %d) by user %d', $uploadId, (int) $upload->regatta_id, $userId));
+
+        return (int) $upload->regatta_id;
+    }
+
+    /**
+     * Permanently removes a stored version that is not live, for example a file with personal details or a
+     * test upload. Not for routine cleanup: waiting and rejected files already expire.
+     *
+     * @return object What was deleted (without the file), for the email and the log.
+     */
+    public function delete(int $uploadId, int $userId, bool $canManage, bool $confirmed): object
+    {
+        $upload  = $this->upload($uploadId);
+        $refusal = $upload ? VersionRules::delete((string) $upload->state, $canManage, $confirmed) : 'COM_SAILWAVEIMPORT_ERROR_NOT_FOUND';
+
+        if ($refusal !== null) {
+            throw new \DomainException($refusal);
+        }
+
+        // The state is part of the condition, so a file that went live a moment ago is never deleted.
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->delete($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->where($this->db->quoteName('state') . ' <> ' . $this->db->quote(self::CURRENT))
+                ->bind(':id', $uploadId, ParameterType::INTEGER)
+        )->execute();
+
+        if ((int) $this->db->getAffectedRows() !== 1) {
+            throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_DELETE_LIVE');
+        }
+
+        Logging::action(sprintf('Deleted: upload %d (%s, regatta %s) by user %d', $uploadId, $upload->state, $upload->regatta_id ?? 'none', $userId));
+
+        return $upload;
+    }
+
+    /** @return list<object> A regatta's earlier and taken-down versions, newest decision first, without the files. */
+    public function storedVersions(int $regattaId, int $slot = 1): array
+    {
+        $query = $this->db->getQuery(true)
+            ->select($this->db->quoteName(['id', 'state', 'source_type', 'source', 'original_name', 'received', 'summary', 'decided']))
+            ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+            ->where($this->db->quoteName('regatta_id') . ' = :regatta')
+            ->where($this->db->quoteName('slot') . ' = :slot')
+            ->whereIn($this->db->quoteName('state'), [self::REPLACED, self::WITHDRAWN], ParameterType::STRING)
+            ->order($this->db->quoteName('decided') . ' DESC, ' . $this->db->quoteName('id') . ' DESC')
+            ->bind(':regatta', $regattaId, ParameterType::INTEGER)
+            ->bind(':slot', $slot, ParameterType::INTEGER);
+
+        return $this->db->setQuery($query)->loadObjectList() ?: [];
     }
 
     /** A person decides a waiting file is not to be posted. It is kept for the retention period. */
@@ -392,19 +472,7 @@ final class UploadService
             throw new \DomainException('COM_SAILWAVEIMPORT_ERROR_NOT_WAITING');
         }
 
-        $now = Factory::getDate()->toSql();
-
-        $this->db->setQuery(
-            $this->db->getQuery(true)
-                ->update($this->db->quoteName('#__sailwaveimport_uploads'))
-                ->set($this->db->quoteName('state') . ' = ' . $this->db->quote(self::REJECTED))
-                ->set($this->db->quoteName('decided_by') . ' = :by')
-                ->set($this->db->quoteName('decided') . ' = :now')
-                ->where($this->db->quoteName('id') . ' = :id')
-                ->bind(':by', $userId, ParameterType::INTEGER)
-                ->bind(':now', $now)
-                ->bind(':id', $uploadId, ParameterType::INTEGER)
-        )->execute();
+        $this->setState($uploadId, self::REJECTED, $userId);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -476,11 +544,44 @@ final class UploadService
         )->execute();
     }
 
-    private function latestReplacedId(int $regattaId, int $slot): ?int
+    /** Records a person's decision on a file: its new state, who decided and when. */
+    private function setState(int $uploadId, string $state, int $userId): void
     {
-        $ids = $this->replacedIds($regattaId, $slot);
+        $now = Factory::getDate()->toSql();
 
-        return $ids[0] ?? null;
+        $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->update($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->set($this->db->quoteName('state') . ' = :state')
+                ->set($this->db->quoteName('decided_by') . ' = :by')
+                ->set($this->db->quoteName('decided') . ' = :now')
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':state', $state)
+                ->bind(':by', $userId, ParameterType::INTEGER)
+                ->bind(':now', $now)
+                ->bind(':id', $uploadId, ParameterType::INTEGER)
+        )->execute();
+    }
+
+    /** The most recently decided version of a regatta in the given state. */
+    private function latestId(int $regattaId, int $slot, string $state): ?int
+    {
+        $id = $this->db->setQuery(
+            $this->db->getQuery(true)
+                ->select($this->db->quoteName('id'))
+                ->from($this->db->quoteName('#__sailwaveimport_uploads'))
+                ->where($this->db->quoteName('regatta_id') . ' = :regatta')
+                ->where($this->db->quoteName('slot') . ' = :slot')
+                ->where($this->db->quoteName('state') . ' = :state')
+                ->order($this->db->quoteName('decided') . ' DESC, ' . $this->db->quoteName('id') . ' DESC')
+                ->bind(':regatta', $regattaId, ParameterType::INTEGER)
+                ->bind(':slot', $slot, ParameterType::INTEGER)
+                ->bind(':state', $state),
+            0,
+            1
+        )->loadResult();
+
+        return $id === null ? null : (int) $id;
     }
 
     /** @return list<int> Replaced versions of a regatta, most recently replaced first. */

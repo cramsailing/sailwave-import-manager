@@ -46,7 +46,7 @@ Nothing is public until you do these steps. (If the club uses automatic posting,
 
 If the file is wrong, do not publish it. Correct it in Sailwave and do part B again.
 
-If you publish the wrong results, open **Post Results** and click **Put the old one back**.
+If you publish the wrong results, open **Post Results** and click **Put the old one back**. If there is no earlier version, click **Take down** beside the regatta, tick the box and confirm. The page then says results will be posted here, and the file is kept so it can be put back.
 
 ## If a problem occurs
 
