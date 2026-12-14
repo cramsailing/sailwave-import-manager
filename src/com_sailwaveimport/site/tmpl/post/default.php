@@ -103,6 +103,10 @@ $status = static function (string $kind): string {
                                 <?php if (isset($sum['raceCount'])) : ?><li class="swi-chip"><?php echo $races((int) $sum['raceCount']); ?></li><?php endif; ?>
                                 <li class="swi-chip swi-chip--ok"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_POSTED_AGO', strip_tags(Ui::ago($r->current_decided))); ?></li>
                             </ul>
+                            <a class="swi-btn swi-btn--small swi-btn--quiet" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $r->current_id); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_TAKE_DOWN'); ?></a>
+                        <?php elseif ($r->withdrawn_id) : ?>
+                            <span class="swi-chip swi-chip--warn"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_TAKEN_DOWN'); ?></span>
+                            <a class="swi-btn swi-btn--small swi-btn--quiet" href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $r->withdrawn_id); ?>"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_LOOK_OR_PUT_BACK'); ?></a>
                         <?php else : ?>
                             <span class="swi-chip"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NOTHING_POSTED'); ?></span>
                         <?php endif; ?>
@@ -114,6 +118,19 @@ $status = static function (string $kind): string {
                             </form>
                         <?php endif; ?>
                     </div>
+                    <?php if (!empty($this->stored[(int) $r->id])) : ?>
+                        <details class="swi-versions">
+                            <summary class="swi-muted swi-small"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_UI_STORED_VERSIONS', count($this->stored[(int) $r->id])); ?></summary>
+                            <ul>
+                                <?php foreach ($this->stored[(int) $r->id] as $v) : ?>
+                                    <li>
+                                        <a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=review&id=' . (int) $v->id); ?>"><?php echo $this->escape($v->original_name); ?></a>
+                                        <span class="swi-muted swi-small">&middot; <?php echo Text::_($v->state === 'withdrawn' ? 'COM_SAILWAVEIMPORT_UI_TAKEN_DOWN' : 'COM_SAILWAVEIMPORT_UI_REPLACED'); ?> <?php echo Ui::ago($v->decided ?: $v->received); ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>

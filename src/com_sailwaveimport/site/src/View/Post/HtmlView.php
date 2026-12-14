@@ -28,6 +28,9 @@ class HtmlView extends BaseHtmlView
     /** True when clean FTP files are posted without a person, so the page must not say everything waits. */
     public bool $autoPost = false;
 
+    /** @var array<int,list<object>> Per regatta id, its earlier and taken-down versions. */
+    public array $stored = [];
+
     /** @var array<int,string> Per waiting file, checked now against what is live: reject, warn, hold or ''. */
     public array $flags = [];
 
@@ -40,6 +43,12 @@ class HtmlView extends BaseHtmlView
         $this->autoPost = (bool) \Joomla\CMS\Component\ComponentHelper::getParams('com_sailwaveimport')->get('auto_post', 0);
         $this->waiting  = $service->waiting();
         $this->regattas = $service->regattas();
+
+        foreach ($this->regattas as $r) {
+            if ((int) $r->stored_count > 0) {
+                $this->stored[(int) $r->id] = $service->storedVersions((int) $r->id);
+            }
+        }
 
         // The same check the review page runs, so a card and its review page never disagree.
         foreach ($this->waiting as $row) {

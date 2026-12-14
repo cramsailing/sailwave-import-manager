@@ -77,7 +77,7 @@ final class Notifier
         });
     }
 
-    /** @param string $action 'published', 'restored' or 'automatic' */
+    /** @param string $action 'published', 'restored' (an earlier or taken-down version put back) or 'automatic' */
     public function posted(int $uploadId, string $action, string $byName): void
     {
         $this->guard(function () use ($uploadId, $action, $byName) {
@@ -96,6 +96,52 @@ final class Notifier
                 'raceCount'   => $summary['raceCount'] ?? 0,
                 'regattaUrl'  => $this->url('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $u->season . '&id=' . (int) $u->regatta_id),
                 'undoUrl'     => $this->url('index.php?option=com_sailwaveimport&view=post'),
+            ]));
+        });
+    }
+
+    public function takenDown(int $uploadId, string $byName): void
+    {
+        $this->guard(function () use ($uploadId, $byName) {
+            $u = $this->load($uploadId);
+
+            if (!$u || $u->regatta_id === null) {
+                return;
+            }
+
+            $this->send($this->builder()->takenDown([
+                'regattaName' => $u->regatta_name,
+                'byName'      => $byName,
+                'regattaUrl'  => $this->url('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $u->season . '&id=' . (int) $u->regatta_id),
+                'postUrl'     => $this->url('index.php?option=com_sailwaveimport&view=post'),
+            ]));
+        });
+    }
+
+    /** @param object $upload The deleted row as UploadService::delete() returned it (it is gone from the database). */
+    public function deleted(object $upload, string $byName): void
+    {
+        $this->guard(function () use ($upload, $byName) {
+            $name = null;
+
+            if ($upload->regatta_id !== null) {
+                $rid  = (int) $upload->regatta_id;
+                $name = $this->db->setQuery(
+                    $this->db->getQuery(true)
+                        ->select($this->db->quoteName('name'))
+                        ->from($this->db->quoteName('#__sailwaveimport_regattas'))
+                        ->where($this->db->quoteName('id') . ' = :id')
+                        ->bind(':id', $rid, \Joomla\Database\ParameterType::INTEGER)
+                )->loadResult();
+            }
+
+            $builder = $this->builder();
+
+            $this->send($builder->deleted([
+                'regattaName'  => $name,
+                'originalName' => (string) $upload->original_name,
+                'stateLabel'   => Text::_('COM_SAILWAVEIMPORT_UPLOAD_STATE_' . strtoupper((string) $upload->state)),
+                'byName'       => $byName,
             ]));
         });
     }

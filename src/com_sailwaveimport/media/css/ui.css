@@ -91,6 +91,9 @@
 .swi-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .85rem 1.25rem; }
 .swi-list > li + li { border-top: 1px solid var(--swi-line); }
 .swi-list .swi-name { font-weight: 700; }
+.swi-list .swi-versions { flex-basis: 100%; }
+.swi-list .swi-versions summary { cursor: pointer; }
+.swi-list .swi-versions ul { margin: .4rem 0 0; padding-left: 1.1rem; }
 .swi-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 
 /* Verdict banner on the review page */

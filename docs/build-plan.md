@@ -104,7 +104,7 @@ Notes for later steps:
 - **What counts as clean.** The file is not rejected, is matched to a published regatta by the matcher (not chosen by anyone), and has no warning and no hold. Holds are fewer races than the live version, and final turning provisional. A blog-template file has no event to match, so it stays unassigned and waits.
 - **The checks run again on the stored bytes** inside `UploadService::autoPublish()`, which also reads the option itself, so no caller can post by mistake with the option off.
 - **Recorded as automatic** with `decided_by` 0. The "posted" email says it was automatic and carries the Post Results link for the undo. A file held in automatic mode gets an arrival email that says automatic posting is on but a person is needed, with the reasons.
-- **Undo.** Putting the old one back works as in step 4 (latest replacement). **Gap:** if an automatic post is the *first* version for a regatta there is nothing to put back; a manager would unpublish the regatta. A "take down" action can be added if the club wants one.
+- **Undo.** Putting the old one back works as in step 4 (latest replacement). **Gap:** if an automatic post is the *first* version for a regatta there is nothing to put back; a manager would unpublish the regatta. Closed by the take-down below.
 
 ## Step 7 notes
 
@@ -120,6 +120,16 @@ Notes for later steps:
 - Fine-tuning for later: warn when a file's "as of" time is older than the live version's; a phone layout of the results themselves (not in version 1).
 - **Zoom out to the full table on a phone (tester feedback, tabled for a later update).** The page is only as wide as the screen and the table scrolls inside a box, so a pinch cannot zoom out to see every column. Freezing the rank and skipper columns (0.1.1) helps but is not a full answer. Ideas: scale the framed table to fit the screen width with a "fit to screen" toggle, let the page be as wide as the table so the browser's own pinch zoom works, or show a fixed Rank and Skipper table beside the scrolling one (smoother than moving cells by script).
 - **Header on component pages.** On the club's template the logo sits a little further right on the component's pages than on article pages (the template styles each page's header separately). The menu itself is correct once its module is assigned to the new menu items. Worth a look when the club tunes the template.
+
+## Take down and delete (issue #4)
+
+- **Take down** (posting permission, confirmed with a tick box): the live version becomes `withdrawn`. The regatta page goes back to "Results will be posted here." and the file address returns 404. The file is kept and a poster can preview it.
+- **No automatic repost.** A taken-down file counts for the duplicate check, so an identical re-send by FTP or the form is "already received" and is not stored or posted again. A different file goes through the usual checks.
+- **Put back.** A poster can put back the most recently taken-down version while nothing else is live. Putting one back over live results, or an older one, needs the manage permission. The rules are in `VersionRules`, unit-tested.
+- **Delete** (manage permission, confirmed): removes a stored version that is not live (earlier, taken down, waiting or rejected) for good, for example a file with personal details or a test upload. The live version has to be taken down first. Not for routine cleanup: waiting and rejected files already expire.
+- **Record.** Each take-down, put-back and deletion goes to the component log (`com_sailwaveimport.php`) with upload, regatta and user numbers, and an email goes to the usual recipients. Delete emails name the regatta and file, never what was in it.
+- **Screens.** Post Results has **Take down** beside live results, a "Taken down" mark with a link to look or put back, and a list of earlier and taken-down versions per regatta. The actions themselves are on the file's review page, under the preview.
+- Checked by `dev/smoke-takedown.sh`.
 
 ## Roadmap
 

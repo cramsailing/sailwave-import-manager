@@ -104,6 +104,10 @@ Upload each with the form, review, publish, then open the public page.
 | [ ] | A later file replaces it; **Put the old one back** restores the earlier one at once | |
 | [ ] | An older file than the live one (fewer races) is flagged | |
 | [ ] | Versions beyond the limit are removed | |
+| [ ] | **Take down** on a regatta's first version empties the public page; the "taken down" email arrives | |
+| [ ] | Sending the same file again after a take-down does not post it | |
+| [ ] | The taken-down file can be put back from **Post Results** | |
+| [ ] | Only a user with **Manage** sees **Delete for good**, and the live version cannot be deleted | |
 
 ## 9. Seasons
 
