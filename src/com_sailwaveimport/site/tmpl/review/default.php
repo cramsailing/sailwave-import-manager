@@ -49,7 +49,7 @@ if ($this->result) {
 if ($u->state === 'rejected' && $messages) {
     $verdict = ['bad', '&times;', Text::_('COM_SAILWAVEIMPORT_UI_V_BAD_TITLE'), ''];
 } elseif ($u->state !== 'waiting') {
-    $verdict = ['info', 'i', Text::_('COM_SAILWAVEIMPORT_UI_V_STATE_TITLE'), Text::sprintf('COM_SAILWAVEIMPORT_STATE_IS', Text::_('COM_SAILWAVEIMPORT_UPLOAD_STATE_' . strtoupper($u->state)))];
+    $verdict = ['info', 'i', Text::_('COM_SAILWAVEIMPORT_UI_V_STATE_TITLE_' . strtoupper($u->state)), Text::sprintf('COM_SAILWAVEIMPORT_STATE_IS', Text::_('COM_SAILWAVEIMPORT_UPLOAD_STATE_' . strtoupper($u->state)))];
 } elseif (!$this->result || $this->result->isRejected()) {
     $verdict = ['bad', '&times;', Text::_('COM_SAILWAVEIMPORT_UI_V_BAD_TITLE'), ''];
 } elseif ($messages) {
@@ -154,7 +154,7 @@ $live      = $this->current;
             </label>
             <?php echo HTMLHelper::_('form.token'); ?>
             <div class="swi-buttons">
-                <button type="submit" class="swi-btn swi-btn--danger"><?php echo Text::_('COM_SAILWAVEIMPORT_TAKE_DOWN'); ?></button>
+                <button type="submit" class="swi-btn swi-btn--danger-outline"><?php echo Text::_('COM_SAILWAVEIMPORT_TAKE_DOWN'); ?></button>
             </div>
         </form>
     <?php elseif (in_array($u->state, ['replaced', 'withdrawn'], true)) : ?>
@@ -179,7 +179,7 @@ $live      = $this->current;
             </label>
             <?php echo HTMLHelper::_('form.token'); ?>
             <div class="swi-buttons">
-                <button type="submit" class="swi-btn swi-btn--danger"><?php echo Text::_('COM_SAILWAVEIMPORT_DELETE'); ?></button>
+                <button type="submit" class="swi-btn swi-btn--danger-outline"><?php echo Text::_('COM_SAILWAVEIMPORT_DELETE'); ?></button>
             </div>
         </form>
     <?php endif; ?>
