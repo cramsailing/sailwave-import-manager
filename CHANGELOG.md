@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Results for earlier seasons can be posted without changing the **Current season** option: the regatta lists on the upload and check pages offer every season.
 - A file with a year in its event or venue name is matched only to a regatta of that season. Choosing a regatta of another year gives a warning, and such a file is never posted automatically.
