@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Import older results** (in the administrator): upload a zip of results files with a list of season, name and date. **Check only** shows what would happen; **Import** creates the regattas and posts the files; **Undo this import** removes them again.
 
