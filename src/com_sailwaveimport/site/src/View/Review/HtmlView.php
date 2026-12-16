@@ -31,7 +31,7 @@ class HtmlView extends BaseHtmlView
 
     public ?object $current = null;
 
-    /** @var list<object> */
+    /** @var array<int,list<object>> Regattas to choose from, keyed by season. */
     public array $regattas = [];
 
     public ?int $regattaId = null;
@@ -56,7 +56,7 @@ class HtmlView extends BaseHtmlView
         $this->upload    = $upload;
         $this->canManage = Gate::canManage($app);
         $this->regattaId = $upload->regatta_id === null ? null : (int) $upload->regatta_id;
-        $this->regattas  = $service->regattas();
+        $this->regattas  = $service->choices();
 
         if ($upload->state !== 'rejected') {
             $this->result  = $service->checkStored((int) $upload->id, $this->regattaId);
