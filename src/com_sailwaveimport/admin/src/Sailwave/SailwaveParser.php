@@ -21,14 +21,18 @@ final class SailwaveParser
 
     private const UNUSUAL_TAGS = ['form', 'iframe', 'frame', 'object', 'embed', 'applet', 'base'];
 
+    /** The file as UTF-8, with its own charset declaration removed. */
+    public function decode(string $bytes): string
+    {
+        // Left in, the declaration makes some libxml versions decode the text a second time,
+        // turning an accented letter into two wrong characters.
+        return (string) preg_replace('/<meta\b[^>]*\bcharset\s*=[^>]*>/i', '', $this->toUtf8($bytes, $this->declaredCharset($bytes)));
+    }
+
     public function parse(string $bytes): ParsedFile
     {
         $charset = $this->declaredCharset($bytes);
-        $utf8    = $this->toUtf8($bytes, $charset);
-
-        // The working copy is UTF-8 now. Left in, the file's own charset declaration makes some libxml
-        // versions decode it a second time, turning an accented letter into two wrong characters.
-        $utf8 = (string) preg_replace('/<meta\b[^>]*\bcharset\s*=[^>]*>/i', '', $utf8);
+        $utf8    = $this->decode($bytes);
 
         $dom = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);

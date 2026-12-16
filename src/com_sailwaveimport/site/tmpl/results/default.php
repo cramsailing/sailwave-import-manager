@@ -18,6 +18,9 @@ $posted = count(array_filter($this->regattas, static fn ($r) => (bool) $r->has_r
 ?>
 <div class="swi sailwave-results">
     <h1><?php echo Text::_('COM_SAILWAVEIMPORT_SEASON_RESULTS'); ?></h1>
+    <?php if ($this->canSearch) : ?>
+        <?php require __DIR__ . '/../search/_form.php'; ?>
+    <?php endif; ?>
     <?php if ($this->regattas === []) : ?>
         <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_NO_REGATTAS'); ?></div>
     <?php else : ?>

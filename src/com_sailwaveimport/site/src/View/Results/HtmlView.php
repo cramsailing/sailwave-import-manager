@@ -34,6 +34,8 @@ class HtmlView extends BaseHtmlView
     /** True when this visitor would have to sign in to see earlier seasons. */
     public bool $earlierLocked = false;
 
+    public bool $canSearch = false;
+
     public function display($tpl = null): void
     {
         $store        = new UploadStore(Factory::getContainer()->get(DatabaseInterface::class));
@@ -49,6 +51,8 @@ class HtmlView extends BaseHtmlView
         ));
         rsort($this->otherSeasons);
         $this->earlierLocked = !$access->canView($this->currentSeason - 1, Factory::getApplication()->getIdentity());
+
+        $this->canSearch = $access->canSearch(Factory::getApplication()->getIdentity());
 
         Ui::load($this->getDocument());
 

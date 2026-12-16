@@ -50,6 +50,7 @@ class Router extends RouterView
         $this->registerView($review);
 
         $this->registerView(new RouterViewConfiguration('upload'));
+        $this->registerView(new RouterViewConfiguration('search'));
 
         parent::__construct($app, $menu);
 

@@ -24,6 +24,7 @@
 	<fieldset name="seasons" label="COM_SAILWAVEIMPORT_CONFIG_SEASONS" description="COM_SAILWAVEIMPORT_CONFIG_SEASONS_DESC">
 		<field name="current_season" type="number" label="COM_SAILWAVEIMPORT_CONFIG_CURRENT_SEASON" description="COM_SAILWAVEIMPORT_CONFIG_CURRENT_SEASON_DESC" default="0" min="0" max="2200" filter="integer" validate="number" />
 		<field name="earlier_access" type="accesslevel" label="COM_SAILWAVEIMPORT_CONFIG_EARLIER_ACCESS" description="COM_SAILWAVEIMPORT_CONFIG_EARLIER_ACCESS_DESC" default="2" filter="integer" />
+		<field name="search_access" type="accesslevel" label="COM_SAILWAVEIMPORT_CONFIG_SEARCH_ACCESS" description="COM_SAILWAVEIMPORT_CONFIG_SEARCH_ACCESS_DESC" default="2" filter="integer" />
 	</fieldset>
 	<fieldset name="display" label="COM_SAILWAVEIMPORT_CONFIG_DISPLAY" description="COM_SAILWAVEIMPORT_CONFIG_DISPLAY_DESC">
 		<field name="full_width_below" type="number" label="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH" description="COM_SAILWAVEIMPORT_CONFIG_FULL_WIDTH_DESC" default="1200" min="0" max="5000" filter="integer" validate="number" />

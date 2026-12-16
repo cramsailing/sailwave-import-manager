@@ -16,6 +16,7 @@ use Joomla\Registry\Registry;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckOptions;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckRunner;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Finding;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SearchText;
 
 \defined('_JEXEC') or die;
 
@@ -330,6 +331,7 @@ final class BulkImport
         $parsed = $result->parsed;
         $json   = static fn (array $data): string => (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
 
+        $text    = SearchText::extract($bytes);
         $slot    = 1;
         $state   = UploadService::CURRENT;
         $type    = self::SOURCE_TYPE;
@@ -343,8 +345,8 @@ final class BulkImport
 
         $query = $this->db->getQuery(true)
             ->insert($this->db->quoteName('#__sailwaveimport_uploads'))
-            ->columns($this->db->quoteName(['regatta_id', 'slot', 'state', 'source_type', 'source', 'original_name', 'received', 'sha256', 'size', 'charset', 'template_kind', 'summary', 'warnings', 'decided_by', 'decided', 'content']))
-            ->values(':regatta, :slot, :state, :stype, :src, :name, :received, :sha, :size, :charset, :kind, :summary, :warnings, :by, :decided, :content')
+            ->columns($this->db->quoteName(['regatta_id', 'slot', 'state', 'source_type', 'source', 'original_name', 'received', 'sha256', 'size', 'charset', 'template_kind', 'summary', 'warnings', 'decided_by', 'decided', 'search_text', 'content']))
+            ->values(':regatta, :slot, :state, :stype, :src, :name, :received, :sha, :size, :charset, :kind, :summary, :warnings, :by, :decided, :text, :content')
             ->bind(':regatta', $regattaId, ParameterType::INTEGER)
             ->bind(':slot', $slot, ParameterType::INTEGER)
             ->bind(':state', $state)
@@ -360,6 +362,7 @@ final class BulkImport
             ->bind(':warnings', $notes)
             ->bind(':by', $userId, ParameterType::INTEGER)
             ->bind(':decided', $now)
+            ->bind(':text', $text)
             ->bind(':content', $bytes, ParameterType::LARGE_OBJECT);
 
         $this->db->setQuery($query)->execute();

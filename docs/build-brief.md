@@ -110,6 +110,7 @@ Rough size guess: a few hundred to about a thousand lines of PHP plus templates,
 - A phone layout added when the page is served.
 - Season standings from Sailwave's undocumented JSON (fragile).
 - Second pages per regatta (pending a club decision).
+- A season filter on the search page.
 
 ## Tests to run before calling it done
 

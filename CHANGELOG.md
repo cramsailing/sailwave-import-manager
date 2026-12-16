@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- **Search** for signed-in members: regatta names and the text of the posted results, with the matching lines shown. New option **Who may search** (default Registered) and a **Search results** menu item type.
+- Fixed: regatta names in the results list are left-aligned on phones.
+
 ## 0.4.1
 
 - Results saved by Sailwave 1.x and 2.0 are now accepted.

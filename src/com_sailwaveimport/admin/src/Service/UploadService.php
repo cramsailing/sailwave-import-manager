@@ -18,6 +18,7 @@ use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckO
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckResult;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckRunner;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Finding;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SearchText;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\RegattaMatcher;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SailwaveParser;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\OnSiteGroups;
@@ -93,6 +94,8 @@ final class UploadService
         $chars  = $parsed ? $parsed->charset : '';
         $sum    = $parsed ? $this->json($parsed->toArray()) : null;
         $warn   = $this->json(array_map(static fn (Finding $f) => $f->toArray(), $result->findings));
+        // A rejected file is never searched, so it is not read for text.
+        $text   = $state === self::REJECTED ? null : SearchText::extract($bytes);
         $slot   = 1;
         $type   = substr($sourceType, 0, 8);
         $src    = substr($source, 0, 255);
@@ -100,8 +103,8 @@ final class UploadService
 
         $query = $this->db->getQuery(true)
             ->insert($this->db->quoteName('#__sailwaveimport_uploads'))
-            ->columns($this->db->quoteName(['regatta_id', 'slot', 'state', 'source_type', 'source', 'original_name', 'received', 'sha256', 'size', 'charset', 'template_kind', 'summary', 'warnings', 'content']))
-            ->values(':regatta, :slot, :state, :stype, :src, :name, :received, :sha, :size, :charset, :kind, :summary, :warnings, :content')
+            ->columns($this->db->quoteName(['regatta_id', 'slot', 'state', 'source_type', 'source', 'original_name', 'received', 'sha256', 'size', 'charset', 'template_kind', 'summary', 'warnings', 'search_text', 'content']))
+            ->values(':regatta, :slot, :state, :stype, :src, :name, :received, :sha, :size, :charset, :kind, :summary, :warnings, :text, :content')
             ->bind(':regatta', $regattaId, $regattaId === null ? ParameterType::NULL : ParameterType::INTEGER)
             ->bind(':slot', $slot, ParameterType::INTEGER)
             ->bind(':state', $state)
@@ -115,6 +118,7 @@ final class UploadService
             ->bind(':kind', $kind)
             ->bind(':summary', $sum, $sum === null ? ParameterType::NULL : ParameterType::STRING)
             ->bind(':warnings', $warn)
+            ->bind(':text', $text, $text === null ? ParameterType::NULL : ParameterType::STRING)
             ->bind(':content', $bytes, ParameterType::LARGE_OBJECT);
 
         $this->db->setQuery($query)->execute();
