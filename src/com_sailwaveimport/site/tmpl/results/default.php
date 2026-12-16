@@ -37,6 +37,10 @@ $posted = count(array_filter($this->regattas, static fn ($r) => (bool) $r->has_r
                 if ($boats > 0) {
                     $facts[] = Text::plural('COM_SAILWAVEIMPORT_N_BOATS', $boats);
                 }
+
+                if (!empty($summary['raceCount'])) {
+                    $facts[] = Text::plural('COM_SAILWAVEIMPORT_N_RACES', (int) $summary['raceCount']);
+                }
                 ?>
                 <li class="<?php echo $regatta->has_results ? 'swi-event' : 'swi-event swi-event--pending'; ?>">
                     <a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $regatta->season . '&id=' . (int) $regatta->id); ?>">
