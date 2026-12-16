@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
+- Results saved by Sailwave 1.x and 2.0 are now accepted.
 - Fixed: **Import older results** showed a code instead of the reason when it rejected a file.
 
 ## 0.4.0
