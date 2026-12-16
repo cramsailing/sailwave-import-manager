@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Import older results** (in the administrator): upload a zip of results files with a list of season, name and date. **Check only** shows what would happen; **Import** creates the regattas and posts the files; **Undo this import** removes them again.
+
 ## 0.3.0
 
 - Results for earlier seasons can be posted without changing the **Current season** option: the regatta lists on the upload and check pages offer every season.

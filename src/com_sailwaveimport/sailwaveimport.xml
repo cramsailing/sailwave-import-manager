@@ -39,6 +39,7 @@
 		<menu link="option=com_sailwaveimport">COM_SAILWAVEIMPORT</menu>
 		<submenu>
 			<menu link="option=com_sailwaveimport&amp;view=regattas">COM_SAILWAVEIMPORT_REGATTAS_TITLE</menu>
+			<menu link="option=com_sailwaveimport&amp;view=import">COM_SAILWAVEIMPORT_IMPORT_TITLE</menu>
 		</submenu>
 		<files folder="admin">
 			<filename>access.xml</filename>

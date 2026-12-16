@@ -64,7 +64,7 @@ $status = static function (string $kind): string {
                         <p class="swi-title"><?php echo $this->escape($title); ?></p>
                         <p class="swi-muted swi-small">
                             <?php echo $this->escape($row->original_name); ?> &middot;
-                            <?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_UI_SENT_BY', $row->source_type === 'form' ? Text::_('COM_SAILWAVEIMPORT_FROM_FORM') : $row->source)); ?> &middot;
+                            <?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_UI_SENT_BY', match ($row->source_type) { 'form' => Text::_('COM_SAILWAVEIMPORT_FROM_FORM'), 'import' => Text::_('COM_SAILWAVEIMPORT_FROM_IMPORT'), default => $row->source })); ?> &middot;
                             <?php echo Ui::ago($row->received); ?>
                         </p>
                         <ul class="swi-chips">
