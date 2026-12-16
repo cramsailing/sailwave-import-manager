@@ -41,7 +41,7 @@ final class SailwaveParser
         $summaryTables = $xp->query("//table[" . self::hasClass('summarytable') . "]")->length;
         $raceTables    = $xp->query("//table[" . self::hasClass('racetable') . "]")->length;
         $hasSeries     = $xp->query("//*[" . self::hasClass('seriestitle') . "]")->length > 0;
-        $isSailwave    = ($summaryTables + $raceTables) > 0 && ($hasSeries || $summaryTables > 0);
+        $isSailwave    = (($summaryTables + $raceTables) > 0 && ($hasSeries || $summaryTables > 0)) || $this->isOlderSailwave($xp);
 
         [$statusKind, $statusText] = $this->status($xp);
         $fleets = $this->fleets($xp);
@@ -69,6 +69,21 @@ final class SailwaveParser
             unusualContent: $this->unusual($xp),
             savedFromBrowser: (bool) preg_match('/^\s*(?:<!doctype[^>]*>\s*)?<!--\s*saved from url=/i', substr($bytes, 0, 1024)),
         );
+    }
+
+    /**
+     * Versions 1.x and 2.0 have none of today's table classes. 1.x names its results tables
+     * "sailwave" and the version; 2.0 says so in the generator tag, and a 2.0 page pasted into
+     * another page keeps only its "rank" and "nett" columns.
+     */
+    private function isOlderSailwave(\DOMXPath $xp): bool
+    {
+        $lower = static fn (string $node): string => "translate($node, 'SAILWVE', 'sailwve')";
+
+        return $xp->query('//table[starts-with(' . $lower('@name') . ", 'sailwave')]")->length > 0
+            || $xp->query('//table[.//col[' . self::hasClass('rank') . '] and .//col[' . self::hasClass('nett') . ']]')->length > 0
+            || ($xp->query('//meta[@name="generator" and starts-with(' . $lower('@content') . ", 'sailwave')]")->length > 0
+                && $xp->query('//table//th')->length > 0);
     }
 
     private static function hasClass(string $class): string
