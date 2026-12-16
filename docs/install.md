@@ -77,6 +77,17 @@ The current season is public. When a later season is published, the older one be
 
 To post results for an earlier season, add its regattas with that season, then upload or send the file as usual; **Current season** can stay as it is. A file with a year in its event or venue name is matched only to a regatta of that year. A file without one is matched only to the current season and later, so choose the regatta when you check it. An earlier regatta stays listed on Post Results for a few weeks after it is posted or taken down.
 
+## Importing older results
+
+**Components > Sailwave Import Manager > Import older results** posts many earlier results at once. Make a zip holding one `.csv` list and the results files. The list needs these columns (others are ignored):
+
+```
+season,name,date,file
+2019,Harbour Cup,2019-07-12,2019-harbour-cup.html
+```
+
+Press **Check only** first, then **Import**. A line is left out when its file is already stored or its regatta already has results, and nothing is imported while any line has an error. **Undo this import** removes the files it posted and the regattas it created. It needs the permission to manage regattas, and sends no email.
+
 ## Security notes
 
 - An uploaded file is never run and never placed in the website folder. It is stored in the database and shown only inside a sandboxed frame, so its scripts cannot touch the site or its cookies.

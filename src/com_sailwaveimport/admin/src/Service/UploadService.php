@@ -232,7 +232,7 @@ final class UploadService
             ->where($this->db->quoteName('r.published') . ' = 1')
             ->where('(' . $this->db->quoteName('r.season') . ' >= :season OR EXISTS (SELECT 1 FROM '
                 . $this->db->quoteName('#__sailwaveimport_uploads', 'u')
-                . " WHERE u.regatta_id = r.id AND u.state IN ('current', 'withdrawn') AND u.decided >= :since))")
+                . " WHERE u.regatta_id = r.id AND u.state IN ('current', 'withdrawn') AND u.source_type <> 'import' AND u.decided >= :since))")
             ->order($this->db->quoteName('r.regatta_date') . ' ASC')
             ->bind(':season', $season, ParameterType::INTEGER)
             ->bind(':since', $since);

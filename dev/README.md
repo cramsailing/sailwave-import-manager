@@ -14,6 +14,7 @@ Needs Docker. Nothing here touches a real site.
 ./dev/smoke-step5.sh    # inbox pickup and emails (uses dev/inbox and the mail catcher)
 ./dev/smoke-takedown.sh # take down, put back and delete (issue #4)
 ./dev/smoke-checknow.sh # Check for new files now on Post Results (issue #3)
+./dev/smoke-import.sh    # bulk import of older results: check, import, undo
 ./dev/down.sh           # stop and wipe the local site
 ```
 

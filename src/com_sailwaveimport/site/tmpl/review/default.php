@@ -67,7 +67,7 @@ $live      = $this->current;
         <div>
             <h1><?php echo Text::_('COM_SAILWAVEIMPORT_REVIEW_TITLE'); ?></h1>
             <p class="swi-muted"><?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_UI_REVIEW_FILE', $u->original_name)); ?> &middot;
-                <?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_UI_SENT_BY', $u->source_type === 'form' ? Text::_('COM_SAILWAVEIMPORT_FROM_FORM') : $u->source)); ?> &middot;
+                <?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_UI_SENT_BY', match ($u->source_type) { 'form' => Text::_('COM_SAILWAVEIMPORT_FROM_FORM'), 'import' => Text::_('COM_SAILWAVEIMPORT_FROM_IMPORT'), default => $u->source })); ?> &middot;
                 <?php echo Ui::ago($u->received); ?></p>
         </div>
     </div>
