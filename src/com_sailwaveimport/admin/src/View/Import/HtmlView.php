@@ -36,7 +36,7 @@ class HtmlView extends BaseHtmlView
         }
 
         // The messages of a rejected file are the public pages' strings.
-        $app->getLanguage()->load('com_sailwaveimport', JPATH_SITE . '/components/com_sailwaveimport');
+        $app->getLanguage()->load('com_sailwaveimport', JPATH_SITE);
 
         $this->report  = $app->getUserState(ImportController::REPORT);
         $this->batches = (new BulkImport(Factory::getContainer()->get(DatabaseInterface::class), ComponentHelper::getParams('com_sailwaveimport')))->batches();

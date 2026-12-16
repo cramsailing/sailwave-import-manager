@@ -41,6 +41,11 @@ check "check only changes nothing" "$(count) $(regattas)" "0 0"
 
 send import.check "$W/broken.zip"
 has "a missing file is reported" "The file is not in the zip."
+printf 'season,name,date,file\n2019,Not Sailwave,2019-06-12,plain.html\n' > "$W/list.csv"
+echo '<html><body><table><tr><td>x</td></tr></table></body></html>' > "$W/plain.html"
+(cd "$W" && zip -q plain.zip list.csv plain.html)
+send import.check "$W/plain.zip"
+check "a rejected file says why, in words" "$(grep -c 'COM_SAILWAVEIMPORT_' "$PAGE")" 0
 send import.import "$W/broken.zip" 1
 has "nothing is imported while a line has an error" "Fix the lines marked Error first."
 check "and nothing was" "$(count) $(regattas)" "0 0"
