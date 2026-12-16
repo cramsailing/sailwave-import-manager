@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Results for earlier seasons can be posted without changing the **Current season** option: the regatta lists on the upload and check pages offer every season.
+- A file with a year in its event or venue name is matched only to a regatta of that season. Choosing a regatta of another year gives a warning, and such a file is never posted automatically.
 - The Regatta Results list shows the number of races sailed, after the date, fleets and entries.
 - **Take down** live results from Post Results, for a wrong first post that has no earlier version to put back. The file is kept, can be put back, and is not posted again if the same file is sent again.
 - **Delete for good** a stored version that is not live, for people with the manage permission.

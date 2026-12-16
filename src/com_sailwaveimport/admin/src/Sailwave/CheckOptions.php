@@ -24,6 +24,7 @@ final class CheckOptions
         public readonly ?string $currentStatusKind = null,
         /** The "as of" line of that live version, for telling whether a new file is older. */
         public readonly ?string $currentStatusText = null,
+        public readonly ?int $regattaSeason = null,
     ) {
     }
 }

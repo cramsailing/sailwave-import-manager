@@ -75,6 +75,8 @@ The Joomla scheduler runs when pages are visited, so on a quiet site an arrival 
 
 The current season is public. When a later season is published, the older one becomes visible only to the access level in the options, with no action needed. Set **Current season** only to override that.
 
+To post results for an earlier season, add its regattas with that season, then upload or send the file as usual; **Current season** can stay as it is. A file with a year in its event or venue name is matched only to a regatta of that year. A file without one is matched only to the current season and later, so choose the regatta when you check it. An earlier regatta stays listed on Post Results for a few weeks after it is posted or taken down.
+
 ## Security notes
 
 - An uploaded file is never run and never placed in the website folder. It is stored in the database and shown only inside a sandboxed frame, so its scripts cannot touch the site or its cookies.

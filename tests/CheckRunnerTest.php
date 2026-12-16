@@ -25,6 +25,7 @@ final class CheckRunnerTest extends TestCase
             currentRaceCount: $extra['races'] ?? null,
             currentStatusKind: $extra['status'] ?? null,
             currentStatusText: $extra['asOf'] ?? null,
+            regattaSeason: $extra['season'] ?? 2027,
         );
     }
 
@@ -70,6 +71,17 @@ final class CheckRunnerTest extends TestCase
         $this->assertSame(['Another Cup 2027', 'Example Regatta'], $f->params);
         $this->assertFalse($r->isClean());
         $this->assertFalse($r->isRejected(), 'a mismatch can be overridden, so it must not reject');
+    }
+
+    public function testFileForAnotherYearIsWarnedAndNeverClean(): void
+    {
+        $r = $this->check('results-v2.html', $this->matching(['season' => 2028]));
+        $f = $r->of(Finding::WARN)[0];
+
+        $this->assertSame('year_mismatch', $f->code);
+        $this->assertSame(['2027', 'Example Regatta', '2028'], $f->params);
+        $this->assertFalse($r->isClean());
+        $this->assertFalse($r->isRejected());
     }
 
     public function testMatchIgnoresCaseAndAlsoLooksAtTheVenue(): void

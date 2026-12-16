@@ -54,6 +54,18 @@ final class ParsedFile
         return $this->event !== '' || $this->venue !== '' || $this->title !== '';
     }
 
+    /**
+     * The year the event or venue name holds, or null. The page title is left out: it can carry a
+     * different year from the event's. Two different years, as in "2026-2027", count as none.
+     */
+    public function year(): ?int
+    {
+        preg_match_all('/(?<!\d)(?:19|20)\d\d(?!\d)/', $this->event . ' | ' . $this->venue, $m);
+        $years = array_unique($m[0]);
+
+        return count($years) === 1 ? (int) reset($years) : null;
+    }
+
     /** Text the regatta match is made against, whitespace and case normalised. */
     public function matchHaystack(): string
     {

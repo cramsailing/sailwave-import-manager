@@ -98,6 +98,12 @@ final class CheckRunner
             return; // No regatta chosen yet, so nothing to compare with.
         }
 
+        $year = $p->year();
+
+        if ($year !== null && $o->regattaSeason !== null && $year !== $o->regattaSeason) {
+            $f[] = new Finding(Finding::WARN, 'year_mismatch', 'COM_SAILWAVEIMPORT_CHECK_YEAR_MISMATCH', [(string) $year, $o->regattaName, (string) $o->regattaSeason]);
+        }
+
         if ($needle === '') {
             $f[] = new Finding(Finding::INFO, 'no_match_text', 'COM_SAILWAVEIMPORT_CHECK_NO_MATCH_TEXT', [$o->regattaName]);
 

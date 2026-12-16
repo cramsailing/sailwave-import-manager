@@ -38,8 +38,12 @@ use Joomla\CMS\Router\Route;
             <label for="sw-regatta"><?php echo Text::_('COM_SAILWAVEIMPORT_FIELD_REGATTA'); ?></label>
             <select id="sw-regatta" name="regatta_id">
                 <option value="0"><?php echo Text::_('COM_SAILWAVEIMPORT_DETECT_FROM_FILE'); ?></option>
-                <?php foreach ($this->regattas as $r) : ?>
-                    <option value="<?php echo (int) $r->id; ?>"><?php echo $this->escape($r->name . ' (' . $r->regatta_date . ')'); ?></option>
+                <?php foreach ($this->regattas as $season => $rows) : ?>
+                    <optgroup label="<?php echo (int) $season; ?>">
+                        <?php foreach ($rows as $r) : ?>
+                            <option value="<?php echo (int) $r->id; ?>"><?php echo $this->escape($r->name . ' (' . $r->regatta_date . ')'); ?></option>
+                        <?php endforeach; ?>
+                    </optgroup>
                 <?php endforeach; ?>
             </select>
         </div>

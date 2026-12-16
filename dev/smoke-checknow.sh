@@ -41,7 +41,9 @@ CHECK="$U/index.php?option=com_sailwaveimport&task=upload.checknow"
 press() { # jar  -> page after the redirect in /tmp/cn-last.html
   local t; t=$(curl -sL -b "$1" "$POST" | grep -o 'name="[0-9a-f]\{32\}" value="1"' | head -1 | cut -d'"' -f2)
   curl -sL -b "$1" -c "$1" -d "$t=1" -o /tmp/cn-last.html "$CHECK"; }
-settled() { cp "$FX/$1" "$I/$2"; printf '\n<!-- %s -->\n' "$2-$RANDOM" >> "$I/$2"; touch -d '-1 minute' "$I/$2"; }
+# A minute old, so the pickup takes it. BSD (macOS) and GNU date spell this differently.
+age() { touch -t "$(date -v-1M +%Y%m%d%H%M.%S 2>/dev/null || date -d '-1 minute' +%Y%m%d%H%M.%S)" "$1"; }
+settled() { cp "$FX/$1" "$I/$2"; printf '\n<!-- %s -->\n' "$2-$RANDOM" >> "$I/$2"; age "$I/$2"; }
 TASK=$(DB "SELECT id FROM ${PFX}scheduler_tasks WHERE type='sailwaveimport.pickup' LIMIT 1")
 DB "UPDATE ${PFX}extensions SET enabled=1 WHERE element='sailwaveimport' AND folder='task'"
 DB "UPDATE ${PFX}scheduler_tasks SET locked=NULL,state=1 WHERE id=$TASK"
@@ -80,7 +82,7 @@ curl -sL -b $P "$POST" | text | grep -q "results.html" && ok "the new file is on
 
 # another run holds the lock: the button and the scheduler both stand back
 sleep $((GAP + 1))
-touch -d '-1 minute' $I/fresh.html
+age $I/fresh.html
 docker compose exec -d joomla flock /var/sailwave-inbox/.pickup.lock sleep 15
 sleep 1
 press $P
@@ -102,7 +104,7 @@ check "a scheduled run straight after a press still takes files" "$(ls $I | grep
 
 # an identical re-send
 sleep $((GAP + 1))
-cp $(ls -t ../dev/inbox/.taken/club-scoring/* | head -1) $I/again.html; touch -d '-1 minute' $I/again.html
+cp $(ls -t ../dev/inbox/.taken/club-scoring/* | head -1) $I/again.html; age $I/again.html
 press $P
 has "an identical re-send is reported as already received" "1 file had already been received."
 

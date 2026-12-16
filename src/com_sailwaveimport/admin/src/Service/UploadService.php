@@ -20,6 +20,7 @@ use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\CheckR
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Finding;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\RegattaMatcher;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SailwaveParser;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\OnSiteGroups;
 
 \defined('_JEXEC') or die;
 
@@ -73,7 +74,11 @@ final class UploadService
         $result = $this->check($bytes, $regattaId);
 
         if ($regattaId === null && $result->parsed !== null && $result->parsed->isSailwave) {
-            $regattaId = (new RegattaMatcher())->find($result->parsed, $this->matchCandidates());
+            $regattaId = (new RegattaMatcher())->find(
+                $result->parsed,
+                $this->matchCandidates(),
+                (new ResultsAccess(new UploadStore($this->db), $this->params))->currentSeason()
+            );
 
             if ($regattaId !== null) {
                 $result = $this->check($bytes, $regattaId);
@@ -201,10 +206,19 @@ final class UploadService
         return $this->db->setQuery($query)->loadObjectList() ?: [];
     }
 
-    /** @return list<object> Published regattas of the current season and later, for choosing and listing. */
+    /**
+     * @return list<object> Published regattas of the current season and later, for listing on Post Results.
+     *                      One of an earlier season is included while its results have changed recently, so
+     *                      that a mistake made when posting it can still be reached and put right.
+     */
     public function regattas(): array
     {
         $season = (new ResultsAccess(new UploadStore($this->db), $this->params))->currentSeason();
+        $days   = max(
+            OnSiteGroups::recentDays($this->params->get('onsite_recent_days', 21)),
+            OnSiteGroups::settleDays($this->params->get('onsite_settle_days', 7))
+        );
+        $since  = Factory::getDate('-' . $days . ' days')->toSql();
 
         $query = $this->db->getQuery(true)
             ->select('r.*')
@@ -216,11 +230,40 @@ final class UploadService
             ->select('(SELECT COUNT(*) FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u') . " WHERE u.regatta_id = r.id AND u.slot = 1 AND u.state IN ('replaced', 'withdrawn')) AS stored_count")
             ->from($this->db->quoteName('#__sailwaveimport_regattas', 'r'))
             ->where($this->db->quoteName('r.published') . ' = 1')
-            ->where($this->db->quoteName('r.season') . ' >= :season')
+            ->where('(' . $this->db->quoteName('r.season') . ' >= :season OR EXISTS (SELECT 1 FROM '
+                . $this->db->quoteName('#__sailwaveimport_uploads', 'u')
+                . " WHERE u.regatta_id = r.id AND u.state IN ('current', 'withdrawn') AND u.decided >= :since))")
             ->order($this->db->quoteName('r.regatta_date') . ' ASC')
-            ->bind(':season', $season, ParameterType::INTEGER);
+            ->bind(':season', $season, ParameterType::INTEGER)
+            ->bind(':since', $since);
 
         return $this->db->setQuery($query)->loadObjectList() ?: [];
+    }
+
+    /**
+     * Every published regatta, for choosing where a file goes.
+     *
+     * @return array<int,list<object>> Keyed by season: the current season and later first, in order,
+     *                                 then earlier seasons, newest first.
+     */
+    public function choices(): array
+    {
+        $current = (new ResultsAccess(new UploadStore($this->db), $this->params))->currentSeason();
+        $query   = $this->db->getQuery(true)
+            ->select($this->db->quoteName(['id', 'season', 'name', 'regatta_date']))
+            ->from($this->db->quoteName('#__sailwaveimport_regattas'))
+            ->where($this->db->quoteName('published') . ' = 1')
+            ->order($this->db->quoteName('regatta_date') . ' ASC, ' . $this->db->quoteName('id') . ' ASC');
+
+        $seasons = [];
+
+        foreach ($this->db->setQuery($query)->loadObjectList() ?: [] as $r) {
+            $seasons[(int) $r->season][] = $r;
+        }
+
+        uksort($seasons, static fn (int $a, int $b): int => [$a < $current, $a < $current ? -$a : $a] <=> [$b < $current, $b < $current ? -$b : $b]);
+
+        return $seasons;
     }
 
     /** @return list<int> Published seasons before the current one, newest first, for the links under On the site. */
@@ -500,15 +543,21 @@ final class UploadService
             currentRaceCount: $current?->raceCount,
             currentStatusKind: $current?->status ?: null,
             currentStatusText: $current?->statusText ?: null,
+            regattaSeason: $regatta ? (int) $regatta->season : null,
         ));
     }
 
-    /** @return list<array{id:int,match_text:string}> */
+    /** @return list<array{id:int,season:int,match_text:string}> */
     private function matchCandidates(): array
     {
+        $query = $this->db->getQuery(true)
+            ->select($this->db->quoteName(['id', 'season', 'match_text']))
+            ->from($this->db->quoteName('#__sailwaveimport_regattas'))
+            ->where($this->db->quoteName('published') . ' = 1');
+
         return array_map(
-            static fn (object $r) => ['id' => (int) $r->id, 'match_text' => (string) $r->match_text],
-            $this->regattas()
+            static fn (object $r) => ['id' => (int) $r->id, 'season' => (int) $r->season, 'match_text' => (string) $r->match_text],
+            $this->db->setQuery($query)->loadObjectList() ?: []
         );
     }
 

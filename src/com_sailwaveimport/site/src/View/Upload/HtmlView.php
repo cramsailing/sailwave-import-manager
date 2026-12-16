@@ -18,14 +18,14 @@ use SailwaveImportManager\Component\SailwaveImport\Site\Service\Services;
 
 class HtmlView extends BaseHtmlView
 {
-    /** @var list<object> */
+    /** @var array<int,list<object>> Regattas to choose from, keyed by season. */
     public array $regattas = [];
 
     public function display($tpl = null): void
     {
         Gate::requirePost(Factory::getApplication());
 
-        $this->regattas = Services::uploads()->regattas();
+        $this->regattas = Services::uploads()->choices();
 
         Ui::load($this->getDocument());
         $this->getDocument()->setTitle(\Joomla\CMS\Language\Text::_('COM_SAILWAVEIMPORT_UPLOAD_TITLE'));

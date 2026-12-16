@@ -10,9 +10,36 @@ final class RegattaMatcherTest extends TestCase
 {
     use FixtureTrait;
 
-    private function find(string $file, array $regattas): ?int
+    private function find(string $file, array $regattas, int $currentSeason = 2027): ?int
     {
-        return (new RegattaMatcher())->find((new SailwaveParser())->parse(self::fixture($file)), $regattas);
+        // The fixtures are for 2027; a regatta is in that season unless a test says otherwise.
+        $regattas = array_map(static fn (array $r): array => $r + ['season' => 2027], $regattas);
+
+        return (new RegattaMatcher())->find((new SailwaveParser())->parse(self::fixture($file)), $regattas, $currentSeason);
+    }
+
+    public function testYearInTheFileMatchesOnlyThatSeason(): void
+    {
+        $regattas = [['id' => 1, 'match_text' => 'Example Regatta', 'season' => 2027], ['id' => 2, 'match_text' => 'Example Regatta', 'season' => 2028]];
+
+        // Also when the file's season is now an earlier one.
+        $this->assertSame(1, $this->find('results-v2.html', $regattas, 2028));
+    }
+
+    public function testYearWithNoRegattaInThatSeasonGivesNull(): void
+    {
+        $this->assertNull($this->find('results-v2.html', [['id' => 1, 'match_text' => 'Example Regatta', 'season' => 2028]], 2028));
+    }
+
+    public function testWithoutAYearOnlyCurrentAndLaterSeasonsMatch(): void
+    {
+        $file = (new SailwaveParser())->parse(str_replace(' 2027', '', self::fixture('results-v2.html')));
+        $old  = ['id' => 1, 'match_text' => 'Example Regatta', 'season' => 2026];
+        $now  = ['id' => 2, 'match_text' => 'Example Regatta', 'season' => 2027];
+
+        $this->assertNull($file->year());
+        $this->assertSame(2, (new RegattaMatcher())->find($file, [$old, $now], 2027));
+        $this->assertNull((new RegattaMatcher())->find($file, [$old], 2027));
     }
 
     public function testSingleMatchOnEventOrVenue(): void
