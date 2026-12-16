@@ -33,6 +33,22 @@ final class ResultsAccess
         );
     }
 
+    /** Search is for signed-in people only, whatever the option says. */
+    public function canSearch(User $user): bool
+    {
+        return !$user->guest
+            && in_array((int) $this->params->get('search_access', 2), array_map('intval', $user->getAuthorisedViewLevels()), true);
+    }
+
+    /** @return list<int> Published seasons this visitor may see; a season still being prepared is left out. */
+    public function viewableSeasons(User $user): array
+    {
+        return array_values(array_filter(
+            $this->store->publishedSeasons(),
+            fn (int $year): bool => $year <= $this->currentSeason() && $this->canView($year, $user)
+        ));
+    }
+
     public function canView(int $season, User $user): bool
     {
         return SeasonPolicy::canView(

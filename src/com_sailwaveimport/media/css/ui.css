@@ -166,7 +166,16 @@
 .swi-date span { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .swi-date strong { font-size: 1.4rem; }
 .swi-event--pending .swi-date { background: var(--swi-soft); color: var(--swi-muted); border: 1px solid var(--swi-line); }
-.swi-event__main { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.swi-event__main { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; text-align: start; }
+.swi .swi-search { margin: 0 0 1rem; }
+.swi .swi-search label { display: block; margin-bottom: .25rem; font-weight: 600; }
+.swi-search__row { display: flex; gap: .5rem; }
+.swi .swi-search input { flex: 0 1 50%; min-width: 0; }
+@media (max-width: 640px) {
+  .swi .swi-search input { flex: 1 1 auto; }
+}
+.swi .swi-found > li { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; text-align: start; }
+.swi-found__line { overflow-wrap: anywhere; }
 .swi .swi-events .swi-name { font-size: 1.1rem; }
 .swi-event:not(.swi-event--pending) .swi-name { color: var(--swi-accent); }
 .swi-chevron { flex: none; font-size: 1.6rem; line-height: 1; color: var(--swi-muted); }

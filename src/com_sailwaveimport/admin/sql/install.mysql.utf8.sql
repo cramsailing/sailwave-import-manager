@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS `#__sailwaveimport_uploads` (
   `warnings` mediumtext DEFAULT NULL,
   `decided_by` int unsigned NOT NULL DEFAULT 0,
   `decided` datetime DEFAULT NULL,
+  `search_text` mediumtext DEFAULT NULL,
   `content` mediumblob NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_regatta_slot_state` (`regatta_id`, `slot`, `state`),
