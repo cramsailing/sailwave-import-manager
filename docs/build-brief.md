@@ -2,6 +2,8 @@
 
 A generic description of what to build. Where the plan says "a setting", it is an option in the component's admin screen. Nothing site-specific goes in the code.
 
+This is the brief the first version was built from. What has been added since is in the [changelog](../CHANGELOG.md).
+
 ## Aim
 
 A scorer, or a stand-in who has never done it, publishes results with nothing to copy and no editor to get wrong, and a check happens before anything goes live. The file Sailwave makes is stored and shown untouched.
@@ -60,6 +62,7 @@ All permissions use Joomla's own ACL for the component, so they are changed from
 |---|---|
 | View current season's results | Everyone |
 | View earlier seasons | Registered members (a setting) |
+| Search regatta names and posted results (added in 0.5.0) | Signed-in members (a setting) |
 | Confirm and publish, and use the upload form | A configurable user group set |
 | Send a file by FTP | Anyone with an FTP account's password; nothing goes public until confirmed |
 | Manage the regatta list, restore an old version, delete | A more restricted group set |

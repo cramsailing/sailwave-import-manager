@@ -12,9 +12,10 @@ Needs Docker. Nothing here touches a real site.
 ./dev/smoke-step3.sh    # public pages and the sandboxed file endpoint
 ./dev/smoke-step4.sh    # posting flow as non-administrator accounts
 ./dev/smoke-step5.sh    # inbox pickup and emails (uses dev/inbox and the mail catcher)
+./dev/smoke-step6.sh    # automatic posting and holds
 ./dev/smoke-takedown.sh # take down, put back and delete (issue #4)
 ./dev/smoke-checknow.sh # Check for new files now on Post Results (issue #3)
-./dev/smoke-search.sh    # member search: who may search, what is found
+./dev/smoke-search.sh   # member search: who may search, what is found
 ./dev/smoke-import.sh    # bulk import of older results: check, import, undo
 ./dev/down.sh           # stop and wipe the local site
 ```
@@ -22,8 +23,9 @@ Needs Docker. Nothing here touches a real site.
 - Site http://localhost:8080/ , admin http://localhost:8080/administrator/ (user `devadmin`; throwaway password set in `docker-compose.yml`, override with `DEV_ADMIN_PASSWORD`).
 - Mail caught at http://localhost:8025/ .
 - `dev/inbox/` is mounted in the container at `/var/sailwave-inbox`. Use that path as the inbox option and drop test files there.
-- The task plugin installs disabled. Enable it in Extensions > Plugins for testing the scheduler.
+- A first install switches the task plugin on and adds its scheduled task; an upgrade leaves both as they were.
 - After installing a new plugin or namespace, delete `administrator/cache/autoload_psr4.php` in the container if a class is reported as not found.
 - The SQL install script runs only on a fresh install. After changing it, run `./dev/down.sh`, `./dev/up.sh`, `./scripts/build.sh`, `./dev/install.sh`.
 - `dev/set_option.py` saves the options screen the way a browser does; a hand-built POST without the permission fields fails with a generic error.
 - The smoke scripts set the component's permission rules for what they test, so run one at a time and expect the last one run to leave its rules behind.
+- **Some smoke scripts delete data they did not create** ([#24](https://github.com/cramsailing/sailwave-import-manager/issues/24)), including results imported by hand. Run them only on a site whose contents you can lose.

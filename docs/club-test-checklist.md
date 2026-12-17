@@ -1,6 +1,6 @@
 # Test on the club's development site
 
-The last step before the first release. Run it on a **development copy** of the club's site, never on the live site first. Tick each line and write what you saw in the Result column. Anything that fails is a bug to fix, or a line to add to the install notes.
+Run it before relying on the extension, and again after a large change. Run it on a **development copy** of the club's site, never on the live site first. Tick each line and write what you saw in the Result column. Anything that fails is a bug to fix, or a line to add to the install notes.
 
 Rules for this session:
 
@@ -116,7 +116,16 @@ Upload each with the form, review, publish, then open the public page.
 | [ ] | Current season is public to a visitor | |
 | [ ] | After a later season is published, the earlier season asks a visitor to log in and opens for a member | |
 
-## 10. Automatic posting (only after everything above passes)
+## 10. Search
+
+| | Item | Result |
+|---|---|---|
+| [ ] | A member sees the search box and finds a sailor, a sail number and a regatta name, with the matching line | |
+| [ ] | A visitor sees no search box and is asked to log in at the search address | |
+| [ ] | A taken-down or waiting file is not found | |
+| [ ] | On a phone the box, button and results fit the screen | |
+
+## 11. Automatic posting (only after everything above passes)
 
 | | Item | Result |
 |---|---|---|
@@ -125,14 +134,14 @@ Upload each with the form, review, publish, then open the public page.
 | [ ] | A confirming user who is not a Super User cannot change the option | |
 | [ ] | Turn it back off unless the club has decided to keep it on | |
 
-## 11. Second PC, from the checklist alone
+## 12. Second PC, from the checklist alone
 
 | | Item | Result |
 |---|---|---|
 | [ ] | Someone who has not done it follows [ftp-setup.md](ftp-setup.md) and [scorer-checklist.md](scorer-checklist.md), with no help, on another PC | |
 | [ ] | Note every point where they hesitated or asked a question, and fix the document | |
 
-## 12. Clean up
+## 13. Clean up
 
 | | Item | Result |
 |---|---|---|
@@ -189,5 +198,5 @@ Not yet done: the second-PC Sailwave setup from the checklist alone (needs a per
 2. **A guest sent to log in for the posting screens saw the earlier-seasons notice.** Fixed (`Gate::enforce` takes the message).
 3. **A failed email left no trace.** The component now logs warnings to its own file, and a mailer that returns false counts as a failure.
 4. **Host mail**: the development site had Joomla's Send Mail switched off by design. Switching it on, with the PHP mailer, was enough for the host's mail to deliver.
-5. **Suggestion, not built:** a file whose "as of" time is older than the live version's is not flagged unless it has fewer races. Worth a warning.
-6. **Design note:** regattas in earlier seasons are not offered when assigning a file, so past seasons are not a posting target in this version.
+5. **Suggestion, not built:** a file whose "as of" time is older than the live version's is not flagged unless it has fewer races. Worth a warning. (Added since.)
+6. **Design note:** regattas in earlier seasons are not offered when assigning a file, so past seasons are not a posting target in this version. (Changed in 0.3.0.)

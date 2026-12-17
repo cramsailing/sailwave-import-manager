@@ -16,7 +16,7 @@ Turns [`build-brief.md`](build-brief.md) into an order of work. Generic: no site
 ## Data model
 
 - `regattas`: id, season, name, date, alias, match_text, state.
-- `uploads`: id, regatta_id (nullable until assigned), slot, source (ftp account folder or user id), received_at, sha256, size, charset, content (blob), state (waiting, current, replaced, rejected), summary JSON (event, venue, fleets, race count, final or provisional, as-of text), warnings JSON, template kind (V2, Results, blog).
+- `uploads`: id, regatta_id (nullable until assigned), slot, source (ftp account folder or user id), received_at, sha256, size, charset, content (blob), state (waiting, current, replaced, rejected, withdrawn), search text, summary JSON (event, venue, fleets, race count, final or provisional, as-of text), warnings JSON, template kind (V2, Results, blog).
 - Indexed on sha256 (not unique): the pickup service looks a fingerprint up before storing, so an identical re-send is not stored twice, while a deliberate restore of an older identical file stays possible.
 - Regattas use the standard `published` column (1 published, 0 unpublished, -2 trashed). The season and address word lock once a file has been posted for the regatta. A regatta with files cannot be deleted.
 - A single "current" upload per (regatta, slot), enforced in the service.
@@ -117,7 +117,7 @@ Notes for later steps:
 
 - Results of the first club development-site session are in [club-test-checklist.md](club-test-checklist.md). Everything on the brief's test list passed on the host except the second-PC setup, which needs a second computer.
 - 0.1.1 fixes found on phones and tablets (sideways scrolling inside the frame; the template's narrow column) and adds the Display option.
-- Fine-tuning for later: warn when a file's "as of" time is older than the live version's; a phone layout of the results themselves (not in version 1).
+- Fine-tuning for later: warn when a file's "as of" time is older than the live version's (added since); a phone layout of the results themselves (not in version 1).
 - **Zoom out to the full table on a phone (tester feedback, tabled for a later update).** The page is only as wide as the screen and the table scrolls inside a box, so a pinch cannot zoom out to see every column. Freezing the rank and skipper columns (0.1.1) helps but is not a full answer. Ideas: scale the framed table to fit the screen width with a "fit to screen" toggle, let the page be as wide as the table so the browser's own pinch zoom works, or show a fixed Rank and Skipper table beside the scrolling one (smoother than moving cells by script).
 - **Header on component pages.** On the club's template the logo sits a little further right on the component's pages than on article pages (the template styles each page's header separately). The menu itself is correct once its module is assigned to the new menu items. Worth a look when the club tunes the template.
 
@@ -130,6 +130,12 @@ Notes for later steps:
 - **Record.** Each take-down, put-back and deletion goes to the component log (`com_sailwaveimport.php`) with upload, regatta and user numbers, and an email goes to the usual recipients. Delete emails name the regatta and file, never what was in it.
 - **Screens.** Post Results has **Take down** beside live results, a "Taken down" mark with a link to look or put back, and a list of earlier and taken-down versions per regatta. The actions themselves are on the file's review page, under the preview.
 - Checked by `dev/smoke-takedown.sh`.
+
+## Added after step 8
+
+- Posting to earlier seasons and matching by the year in the file (0.3.0).
+- Bulk import of older results (0.4.0), and files from Sailwave 1.x and 2.0 (0.4.1).
+- Member search (0.5.0): the text of each file is kept in `uploads.search_text` and searched with `LIKE`, only for published regattas, live files and seasons the person may view. Checked by `dev/smoke-search.sh`.
 
 ## Roadmap
 

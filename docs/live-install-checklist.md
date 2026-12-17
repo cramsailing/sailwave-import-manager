@@ -34,7 +34,7 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 
 ## Options
 
-**Components → Sailwave Import → Options**
+**Components → Sailwave Import Manager → Options**
 
 - [ ] **Inbox folder**: the full path. It is refused if inside the website folder.
 - [ ] **Send to user groups / Also send to**: the arrival email recipients.
@@ -42,12 +42,12 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 - [ ] **Each scorer** is in a group that has **Post**, and can log in and open Post Results.
 - [ ] **Each scorer** gets the arrival email (a recipient group they are in, or an address that reaches them).
 - [ ] **Post automatically**: leave on **No** for now.
-- [ ] Other options as you like: size limit, retention, versions kept, current season, access to earlier seasons, display (accent colour, full width below, frozen columns).
+- [ ] Other options as you like: size limit, retention, versions kept, current season, access to earlier seasons, who may search, display (accent colour, full width below, frozen columns).
 - [ ] Mail: Send Mail is on in Global Configuration and the test email from there arrives.
 
 ## Regattas
 
-**Components → Sailwave Import → Regattas**
+**Components → Sailwave Import Manager → Regattas**
 
 - [ ] Add each regatta of the season: season, name, date, address word (without the year), match text, published.
 - [ ] Check that no two regattas' match texts could match the same file.
@@ -57,7 +57,8 @@ A tick-box order of work for putting Sailwave Import Manager on a live Joomla si
 - [ ] **Results** (list of seasons and regattas): public.
 - [ ] **Post Results**: access limited to the groups that may post.
 - [ ] **Upload results file**: same access.
-- [ ] Open the main menu module, **Menu Assignment**, and add the three new menu items, or the pages appear without the main menu.
+- [ ] Optional: **Search results**, with access matching **Who may search**.
+- [ ] Open the main menu module, **Menu Assignment**, and add the new menu items, or the pages appear without the main menu.
 - [ ] Point the schedule page's results buttons at each regatta's address.
 
 ## Make the pickup prompt
@@ -79,6 +80,7 @@ Use a real or sample Sailwave file, and the real FTP account.
 - [ ] Send the same file again: nothing new appears.
 - [ ] Log in as someone without posting rights: they cannot open Post Results.
 - [ ] Put the old version back, then publish the right one again.
+- [ ] As an ordinary member, search for a name from the file and find the regatta. Signed out, there is no search box.
 - [ ] Remove any test versions, or leave only what you want public.
 
 ## After going live
@@ -92,4 +94,4 @@ Use a real or sample Sailwave file, and the real FTP account.
 
 - Results not appearing: check that the cron line and the scheduled task are running, and the inbox path in Options.
 - Wrong links in emails: the cron line is missing `--live-site`.
-- Must undo it all: switch the scheduled task and plugin off, unpublish the three menu items, and restore the backup if needed. Stored results stay in the database until you uninstall the component.
+- Must undo it all: switch the scheduled task and plugin off, unpublish the menu items, and restore the backup if needed. Stored results stay in the database until you uninstall the component.
