@@ -2,7 +2,7 @@
 
 A Joomla extension that gets a sailing club's [Sailwave](https://www.sailwave.com) results onto its website exactly as Sailwave made them, without copying, pasting or editing HTML.
 
-**Status: version 0.4.1, a pre-release. Tested on a club development site (see [`docs/club-test-checklist.md`](docs/club-test-checklist.md)); not yet proven on a live site.** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Automatic posting is optional. Setup is in [`docs/install.md`](docs/install.md); the scorer's side is in [`docs/ftp-setup.md`](docs/ftp-setup.md) and [`docs/scorer-checklist.md`](docs/scorer-checklist.md). The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md).
+**Status: version 0.5.0, a pre-release. In use on a club website; see [`docs/club-test-checklist.md`](docs/club-test-checklist.md) for what to test on your own.** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Older results can be imported in bulk, and signed-in members can search them. Automatic posting is optional. Setup is in [`docs/install.md`](docs/install.md); the scorer's side is in [`docs/ftp-setup.md`](docs/ftp-setup.md) and [`docs/scorer-checklist.md`](docs/scorer-checklist.md). The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md).
 
 ## The idea
 
@@ -10,8 +10,9 @@ A Joomla extension that gets a sailing club's [Sailwave](https://www.sailwave.co
 - The server checks the file, keeps it unchanged, and waits for an authorised person to confirm it (or posts it automatically once the club trusts the process).
 - The stored file is shown in an isolated, sandboxed frame, so Sailwave's own styles and scripts work and cannot touch the site.
 - Each regatta has a fixed address, and earlier versions can be put back with one click.
+- Signed-in members can search regatta names and the text of the posted results.
 
-## Planned parts
+## Parts
 
 | Part | What it is |
 |---|---|
