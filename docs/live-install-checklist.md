@@ -85,6 +85,7 @@ Use a real or sample Sailwave file, and the real FTP account.
 
 ## After going live
 
+- [ ] Upgrades are offered under **System → Update → Extensions**. Try each on the development copy first.
 - [ ] Tell the scorers and officers it is on. Give them the Post Results address.
 - [ ] Watch the first one or two regattas with **Post automatically** still off.
 - [ ] Only when the club trusts the process, consider switching automatic posting on.

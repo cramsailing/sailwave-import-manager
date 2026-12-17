@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Joomla now offers new versions under **System → Update → Extensions**. Install 0.6.0 by hand once; later versions are offered from then on.
+
 ## 0.5.0
 
 - **Search** for signed-in members: regatta names and the text of the posted results, with the matching lines shown. New option **Who may search** (default Registered) and a **Search results** menu item type.
