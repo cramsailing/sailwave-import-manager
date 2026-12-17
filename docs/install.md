@@ -78,7 +78,11 @@ The Joomla scheduler runs when pages are visited, so on a quiet site an arrival 
 
 ## Upgrading
 
-Download the new zip from the release page and install it over the old one, the same way as in step 1. There is no update server yet, so Joomla does not offer upgrades by itself. Back up first. Options, regattas and stored files are kept.
+Back up first. Options, regattas and stored files are kept.
+
+From 0.6.0, Joomla offers new versions under **System → Update → Extensions** (press **Check for Updates** to look at once). Nothing is installed until you choose it. The site reads the list of versions from this project on `raw.githubusercontent.com` and downloads the zip from its release page on GitHub.
+
+From 0.5.0 or earlier, or on a site that cannot reach GitHub, download the new zip from the release page and install it over the old one, the same way as in step 1.
 
 ## Seasons
 

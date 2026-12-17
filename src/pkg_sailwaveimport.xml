@@ -6,7 +6,7 @@
 	<creationDate>2026-12</creationDate>
 	<copyright>(C) 2026 Sailwave Import Manager contributors</copyright>
 	<license>GNU General Public License version 2 or later</license>
-	<version>0.5.0</version>
+	<version>0.6.0</version>
 	<description>PKG_SAILWAVEIMPORT_XML_DESCRIPTION</description>
 	<scriptfile>pkg_script.php</scriptfile>
 	<files folder="packages">
@@ -16,4 +16,8 @@
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_sailwaveimport.sys.ini</language>
 	</languages>
+	<!-- Built into every installed site: the address and the file must stay where they are. -->
+	<updateservers>
+		<server type="extension" priority="1" name="Sailwave Import Manager">https://raw.githubusercontent.com/cramsailing/sailwave-import-manager/main/updates/pkg_sailwaveimport.xml</server>
+	</updateservers>
 </extension>

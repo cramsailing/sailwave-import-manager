@@ -67,6 +67,40 @@ final class PackageStructureTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $versions[0]);
     }
 
+    public function testUpdateServerPointsAtTheFileInThisRepository(): void
+    {
+        $xml = simplexml_load_file(self::ROOT . '/src/pkg_sailwaveimport.xml');
+
+        // Installed sites keep this address, so it must not change by accident.
+        $this->assertSame(
+            'https://raw.githubusercontent.com/cramsailing/sailwave-import-manager/main/updates/pkg_sailwaveimport.xml',
+            trim((string) $xml->updateservers->server)
+        );
+        $this->assertFileExists(self::ROOT . '/updates/pkg_sailwaveimport.xml');
+    }
+
+    public function testEveryUpdateEntryIsComplete(): void
+    {
+        $updates = simplexml_load_file(self::ROOT . '/updates/pkg_sailwaveimport.xml');
+        $this->assertNotFalse($updates);
+        $current  = (string) simplexml_load_file(self::ROOT . '/src/pkg_sailwaveimport.xml')->version;
+        $versions = [];
+
+        foreach ($updates->update as $update) {
+            $version    = (string) $update->version;
+            $versions[] = $version;
+
+            $this->assertSame('pkg_sailwaveimport', (string) $update->element);
+            $this->assertSame('package', (string) $update->type);
+            $this->assertTrue(version_compare($version, $current, '<='), "$version is newer than the manifests");
+            $this->assertStringEndsWith("/v$version/pkg_sailwaveimport-$version.zip", (string) $update->downloads->downloadurl);
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $update->sha256);
+            $this->assertSame('stable', (string) $update->tags->tag);
+        }
+
+        $this->assertSame($versions, array_unique($versions));
+    }
+
     public function testPackageScriptFileIsDeclaredAndShipped(): void
     {
         $xml = simplexml_load_file(self::ROOT . '/src/pkg_sailwaveimport.xml');

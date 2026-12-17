@@ -6,6 +6,7 @@ Needs Docker. Nothing here touches a real site.
 ./scripts/build.sh      # build build/pkg_sailwaveimport.zip
 ./dev/up.sh             # start Joomla 6, MariaDB, mail catcher (first run takes a minute)
 ./dev/install.sh        # install or upgrade the package into the local Joomla
+./scripts/release.sh    # versioned zip, checksum and the entry in updates/ (see below)
 ./scripts/test.sh       # PHPUnit in Docker on PHP 8.3 (add 8.5 to try another version)
 ./dev/seed-fixtures.sh  # load the synthetic fixtures as posted results
 ./dev/smoke-step1.sh    # functional checks against the local site (creates test data there)
@@ -29,3 +30,10 @@ Needs Docker. Nothing here touches a real site.
 - `dev/set_option.py` saves the options screen the way a browser does; a hand-built POST without the permission fields fails with a generic error.
 - The smoke scripts set the component's permission rules for what they test, so run one at a time and expect the last one run to leave its rules behind.
 - **Some smoke scripts delete data they did not create** ([#24](https://github.com/cramsailing/sailwave-import-manager/issues/24)), including results imported by hand. Run them only on a site whose contents you can lose.
+
+## Releasing
+
+1. Set the version in the three manifests and `media/joomla.asset.json`, add to `CHANGELOG.md`, merge.
+2. On `main`, run `./scripts/release.sh`.
+3. Publish that zip and its `.sha256` as GitHub release `v<version>`. Do not rebuild: a new zip has a new checksum.
+4. Merge the new entry in `updates/pkg_sailwaveimport.xml`. Sites are offered the version from then on.
