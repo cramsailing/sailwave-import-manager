@@ -24,4 +24,4 @@ Targets Joomla 6. Licensed GPL-2.0-or-later.
 
 ## Configuration, not code
 
-Nothing specific to one site or club is built in. The inbox location, regatta list, groups allowed to confirm, email recipients, automatic-posting switch, size limits and frame settings are all options in the component's admin screen.
+Nothing specific to one site or club is built in. The inbox location, regatta list, groups allowed to confirm, email recipients, automatic-posting switch, who may search, size limits and frame settings are all options in the component's admin screen.

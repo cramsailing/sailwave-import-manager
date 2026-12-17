@@ -19,7 +19,7 @@ The inbox is a folder **outside the website's public folder** that the web serve
 
 ## 3. Options
 
-**Components → Sailwave Import → Options**.
+**Components → Sailwave Import Manager → Options**.
 
 | Option | What it does | Default |
 |---|---|---|
@@ -36,21 +36,26 @@ The inbox is a folder **outside the website's public folder** that the web serve
 | Send to user groups / Also send to | Who gets the emails. Addresses are de-duplicated. | nobody |
 | Current season | Leave at 0 to follow the newest published season. | 0 |
 | Access for earlier seasons | Joomla access level needed to see seasons before the current one. | Registered |
+| Who may search | Joomla access level needed to search. Visitors who are not signed in can never search. | Registered |
+| Use the full screen width below | On screens narrower than this many pixels, results fill the screen width instead of the template's content column. 0 turns this off. | 1200 |
+| Keep rank and skipper in view | These columns stay on screen when a wide table is scrolled sideways (Results and Results V2). | Yes |
+| Accent colour | Colour of buttons and highlights on the component's own pages. | `#1d5fa8` |
 | Permissions tab | **Post** lets a group confirm, publish, use the upload form, put the last version back and take live results down. **Manage** also restores older versions and deletes stored files for good. Give these to the officers who confirm results. | nobody |
 
 Nothing is sent and nothing is public until you set recipients and permissions.
 
 ## 4. Regattas
 
-**Components → Sailwave Import → Regattas**. For each regatta set the season, name, date and a short address word. The address becomes fixed once a file has been posted, so links never change. **Type the address word yourself, without the year** (`tawas`, not `tawas-2026`): the season is already part of the address, and a word left empty is built from the name, year and all. The same word can be used again each season. Fill **match text** with a word from the event or venue name that appears in the Sailwave file. A file matches when its event or venue contains that text. If two regattas could match, the file waits unassigned and the person confirming chooses.
+**Components → Sailwave Import Manager → Regattas**. For each regatta set the season, name, date and a short address word. The address becomes fixed once a file has been posted, so links never change. **Type the address word yourself, without the year** (`tawas`, not `tawas-2026`): the season is already part of the address, and a word left empty is built from the name, year and all. The same word can be used again each season. Fill **match text** with a word from the event or venue name that appears in the Sailwave file. A file matches when its event or venue contains that text. If two regattas could match, the file waits unassigned and the person confirming chooses.
 
 ## 5. Menu items
 
-Create three menu items (any menu) so the pages have friendly addresses and the right access:
+Create these menu items (any menu) so the pages have friendly addresses and the right access:
 
 - **Results**: the list of seasons and regattas. Public.
 - **Post Results**: the waiting list and publish screen. Set its access to the groups that may post.
 - **Upload results file**: the upload form. Same access.
+- **Search results** (optional): the search page on its own. Set its access to match **Who may search**. The results pages show a search box without it.
 
 **Show the site's main menu on these pages.** Many templates show a menu module only on the pages it is assigned to. A new menu item is not on that list, so its page appears without the main menu. In *Content > Site Modules*, open the main menu module, go to *Menu Assignment*, and add the new menu items (or choose "On all pages"). Check each new page afterwards.
 
@@ -71,6 +76,10 @@ The Joomla scheduler runs when pages are visited, so on a quiet site an arrival 
 3. Send the same file again: nothing new appears.
 4. Only then consider turning on **Post automatically**.
 
+## Upgrading
+
+Download the new zip from the release page and install it over the old one, the same way as in step 1. There is no update server yet, so Joomla does not offer upgrades by itself. Back up first. Options, regattas and stored files are kept.
+
 ## Seasons
 
 The current season is public. When a later season is published, the older one becomes visible only to the access level in the options, with no action needed. Set **Current season** only to override that.
@@ -79,14 +88,18 @@ To post results for an earlier season, add its regattas with that season, then u
 
 ## Importing older results
 
-**Components > Sailwave Import Manager > Import older results** posts many earlier results at once. Make a zip holding one `.csv` list and the results files. The list needs these columns (others are ignored):
+**Components → Sailwave Import Manager → Import older results** posts many earlier results at once. Make a zip holding one `.csv` list and the results files. The list needs these columns (others are ignored):
 
 ```
 season,name,date,file
 2019,Harbour Cup,2019-07-12,2019-harbour-cup.html
 ```
 
-Press **Check only** first, then **Import**. A line is left out when its file is already stored or its regatta already has results, and nothing is imported while any line has an error. **Undo this import** removes the files it posted and the regattas it created. It needs the permission to manage regattas, and sends no email.
+Press **Check only** first, then **Import**. A line is left out when its file is already stored or its regatta already has results, and nothing is imported while any line has an error. **Undo this import** removes the files it posted and the regattas it created. It needs the **Manage** permission (see Options), and sends no email.
+
+## Search
+
+Signed-in members (see **Who may search**) get a search box on the results pages. It looks at regatta names and at the text of the live results, such as boat names, sail numbers and sailors, and only in seasons the person may view. Waiting, replaced, rejected and taken-down files are never searched. Files posted before 0.5.0 are prepared for searching 200 at a time, on the first searches after the upgrade.
 
 ## Security notes
 
