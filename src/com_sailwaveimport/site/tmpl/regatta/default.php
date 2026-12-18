@@ -29,7 +29,8 @@ use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
             <div>
                 <h1><?php echo $this->escape($this->regatta->name); ?></h1>
                 <p class="swi-meta">
-                    <span><?php echo HTMLHelper::_('date', $this->regatta->regatta_date, Text::_('DATE_FORMAT_LC3'), 'UTC'); ?></span>
+                    <?php $date = HTMLHelper::_('date', $this->regatta->regatta_date, Text::_('DATE_FORMAT_LC3'), 'UTC'); ?>
+                    <span><?php echo $this->escape($this->regatta->kind === 'standings' ? Text::sprintf('COM_SAILWAVEIMPORT_AS_OF', $date) : $date); ?></span>
                     <?php if ($status === 'final') : ?>
                         <span class="swi-chip swi-chip--ok"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_FINAL'); ?></span>
                     <?php elseif ($status === 'provisional') : ?>

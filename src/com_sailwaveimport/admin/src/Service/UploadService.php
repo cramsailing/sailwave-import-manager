@@ -21,6 +21,7 @@ use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\Findin
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SearchText;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\RegattaMatcher;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SailwaveParser;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\StandingsCsv;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\OnSiteGroups;
 
 \defined('_JEXEC') or die;
@@ -58,7 +59,7 @@ final class UploadService
 
         $existing = $this->db->setQuery(
             $this->db->getQuery(true)
-                ->select($this->db->quoteName(['id', 'regatta_id']))
+                ->select($this->db->quoteName(['id', 'regatta_id', 'warnings']))
                 ->from($this->db->quoteName('#__sailwaveimport_uploads'))
                 ->where($this->db->quoteName('sha256') . ' = :sha')
                 ->whereIn($this->db->quoteName('state'), VersionRules::DUPLICATE_STATES, ParameterType::STRING)
@@ -68,7 +69,7 @@ final class UploadService
             1
         )->loadObject();
 
-        if ($existing) {
+        if ($existing && !$this->nowStandings($existing, $regattaId)) {
             return new IngestResult(IngestResult::DUPLICATE, (int) $existing->id, $existing->regatta_id === null ? null : (int) $existing->regatta_id, []);
         }
 
@@ -95,7 +96,11 @@ final class UploadService
         $sum    = $parsed ? $this->json($parsed->toArray()) : null;
         $warn   = $this->json(array_map(static fn (Finding $f) => $f->toArray(), $result->findings));
         // A rejected file is never searched, so it is not read for text.
-        $text   = $state === self::REJECTED ? null : SearchText::extract($bytes);
+        $text   = match (true) {
+            $state === self::REJECTED    => null,
+            $kind === StandingsCsv::KIND => StandingsCsv::searchText($bytes),
+            default                      => SearchText::extract($bytes),
+        };
         $slot   = 1;
         $type   = substr($sourceType, 0, 8);
         $src    = substr($source, 0, 255);
@@ -124,6 +129,22 @@ final class UploadService
         $this->db->setQuery($query)->execute();
 
         return new IngestResult($state === self::REJECTED ? IngestResult::REJECTED : IngestResult::WAITING, (int) $this->db->insertid(), $regattaId, $result->findings);
+    }
+
+    /**
+     * A CSV file sent without choosing the standings entry is turned away. Sending the same file again
+     * with the entry chosen is the right thing to do, so it must not count as already received.
+     * A file a person discarded still does.
+     */
+    private function nowStandings(object $existing, ?int $regattaId): bool
+    {
+        if ($regattaId === null || (new UploadStore($this->db))->regatta($regattaId)?->kind !== 'standings') {
+            return false;
+        }
+
+        $refused = array_column(json_decode((string) $existing->warnings, true) ?: [], 'severity');
+
+        return in_array(Finding::REJECT, $refused, true);
     }
 
     /** True when this person has already sent as many files through the form this hour as the option allows. */
@@ -254,7 +275,7 @@ final class UploadService
     {
         $current = (new ResultsAccess(new UploadStore($this->db), $this->params))->currentSeason();
         $query   = $this->db->getQuery(true)
-            ->select($this->db->quoteName(['id', 'season', 'name', 'regatta_date']))
+            ->select($this->db->quoteName(['id', 'season', 'kind', 'name', 'regatta_date']))
             ->from($this->db->quoteName('#__sailwaveimport_regattas'))
             ->where($this->db->quoteName('published') . ' = 1')
             ->order($this->db->quoteName('regatta_date') . ' ASC, ' . $this->db->quoteName('id') . ' ASC');
@@ -388,7 +409,8 @@ final class UploadService
         $result    = $this->checkStored($uploadId, $regattaId);
 
         // regatta() only returns published regattas, so an unpublished one is never posted to automatically.
-        if (!$regatta || $result === null || !$result->isClean()) {
+        // Standings are only ever posted by a person.
+        if (!$regatta || $regatta->kind === 'standings' || $result === null || !$result->isClean()) {
             return false;
         }
 
@@ -548,6 +570,7 @@ final class UploadService
             currentStatusKind: $current?->status ?: null,
             currentStatusText: $current?->statusText ?: null,
             regattaSeason: $regatta ? (int) $regatta->season : null,
+            standings: $regatta?->kind === 'standings',
         ));
     }
 
@@ -557,7 +580,9 @@ final class UploadService
         $query = $this->db->getQuery(true)
             ->select($this->db->quoteName(['id', 'season', 'match_text']))
             ->from($this->db->quoteName('#__sailwaveimport_regattas'))
-            ->where($this->db->quoteName('published') . ' = 1');
+            ->where($this->db->quoteName('published') . ' = 1')
+            // A file is never matched to standings by itself; a person chooses them.
+            ->where($this->db->quoteName('kind') . " = 'regatta'");
 
         return array_map(
             static fn (object $r) => ['id' => (int) $r->id, 'season' => (int) $r->season, 'match_text' => (string) $r->match_text],

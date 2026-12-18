@@ -2,6 +2,7 @@
 CREATE TABLE IF NOT EXISTS `#__sailwaveimport_regattas` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `season` smallint unsigned NOT NULL,
+  `kind` varchar(12) NOT NULL DEFAULT 'regatta',
   `name` varchar(255) NOT NULL,
   `alias` varchar(100) NOT NULL,
   `regatta_date` date DEFAULT NULL,

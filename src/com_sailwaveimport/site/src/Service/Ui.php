@@ -42,6 +42,37 @@ final class Ui
             . htmlspecialchars((string) HTMLHelper::_('date.relative', $utc), ENT_QUOTES, 'UTF-8') . '</span>';
     }
 
+    /**
+     * The choices for "which regatta is this file for", by season, with a season's standings in a group
+     * of their own.
+     *
+     * @param array<int,list<object>> $seasons From UploadService::choices().
+     */
+    public static function regattaOptions(array $seasons, ?int $selected = null): string
+    {
+        $esc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        $html = '';
+
+        foreach ($seasons as $season => $rows) {
+            foreach (['regatta' => (string) (int) $season, 'standings' => Text::sprintf('COM_SAILWAVEIMPORT_STANDINGS_OF', (int) $season)] as $kind => $label) {
+                $options = '';
+
+                foreach ($rows as $r) {
+                    if ($r->kind === $kind) {
+                        $options .= '<option value="' . (int) $r->id . '"' . ((int) $r->id === $selected ? ' selected' : '') . '>'
+                            . $esc($r->name . ' (' . $r->regatta_date . ')') . '</option>';
+                    }
+                }
+
+                if ($options !== '') {
+                    $html .= '<optgroup label="' . $esc($label) . '">' . $options . '</optgroup>';
+                }
+            }
+        }
+
+        return $html;
+    }
+
     /** @return array<string,mixed> Decoded summary JSON, or an empty array. */
     public static function summary(?string $json): array
     {

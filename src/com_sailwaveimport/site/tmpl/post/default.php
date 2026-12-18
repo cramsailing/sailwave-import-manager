@@ -109,7 +109,7 @@ $status = static function (string $kind): string {
                 <li>
                     <div>
                         <div class="swi-name"><a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $r->season . '&id=' . (int) $r->id); ?>"><?php echo $this->escape($r->name); ?></a></div>
-                        <div class="swi-muted swi-small"><?php echo $this->escape(HTMLHelper::_('date', $r->regatta_date, Text::_('DATE_FORMAT_LC3'), 'UTC')); ?></div>
+                        <div class="swi-muted swi-small"><?php echo $this->escape(($r->kind === 'standings' ? Text::_('COM_SAILWAVEIMPORT_KIND_STANDINGS') . ' · ' : '') . HTMLHelper::_('date', $r->regatta_date, Text::_('DATE_FORMAT_LC3'), 'UTC')); ?></div>
                     </div>
                     <div class="swi-actions">
                         <?php if ($r->current_id) : ?>

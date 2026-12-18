@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Database\DatabaseInterface;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\ServedCopy;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\StandingsCsv;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\ResultsAccess;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Service\UploadStore;
 
@@ -77,7 +78,8 @@ class FileController extends BaseController
         $app = $this->app;
 
         // The sha256 names the stored file; the script version is part of the tag because it changes the served copy.
-        $etag = '"' . substr($upload->sha256, 0, 32) . '-' . substr(md5(ServedCopy::script()), 0, 8) . '"';
+        $csv  = $upload->template_kind === StandingsCsv::KIND;
+        $etag = '"' . substr($upload->sha256, 0, 32) . '-' . substr(md5(ServedCopy::script()), 0, 8) . ($csv ? '-' . StandingsCsv::PAGE_VERSION : '') . '"';
 
         $app->setHeader('Cache-Control', $cacheControl, true);
         $app->setHeader('ETag', $etag, true);
@@ -96,7 +98,7 @@ class FileController extends BaseController
 
         $body = ServedCopy::build($stored, (string) $upload->template_kind, (string) $upload->charset);
 
-        $app->setHeader('Content-Type', ServedCopy::contentType((string) $upload->charset), true);
+        $app->setHeader('Content-Type', ServedCopy::contentType($csv ? 'utf-8' : (string) $upload->charset), true);
         // The isolation: scripts may run, but the page gets an opaque origin, so it cannot read
         // the site's cookies, storage or other pages, even when its own address is opened directly.
         $app->setHeader('Content-Security-Policy', 'sandbox allow-scripts', true);

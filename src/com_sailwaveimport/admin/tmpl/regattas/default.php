@@ -39,6 +39,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                         <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                         <th scope="col" class="w-1 text-center"><?php echo Text::_('JSTATUS'); ?></th>
                         <th scope="col"><?php echo HTMLHelper::_('searchtools.sort', 'COM_SAILWAVEIMPORT_FIELD_NAME', 'a.name', $listDirn, $listOrder); ?></th>
+                        <th scope="col"><?php echo Text::_('COM_SAILWAVEIMPORT_FIELD_KIND'); ?></th>
                         <th scope="col"><?php echo HTMLHelper::_('searchtools.sort', 'COM_SAILWAVEIMPORT_FIELD_SEASON', 'a.season', $listDirn, $listOrder); ?></th>
                         <th scope="col"><?php echo HTMLHelper::_('searchtools.sort', 'COM_SAILWAVEIMPORT_FIELD_DATE', 'a.regatta_date', $listDirn, $listOrder); ?></th>
                         <th scope="col"><?php echo Text::_('COM_SAILWAVEIMPORT_FIELD_ALIAS'); ?></th>
@@ -59,6 +60,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                                     <?php echo $this->escape($item->name); ?>
                                 <?php endif; ?>
                             </th>
+                            <td><?php echo Text::_($item->kind === 'standings' ? 'COM_SAILWAVEIMPORT_KIND_STANDINGS' : 'COM_SAILWAVEIMPORT_KIND_REGATTA'); ?></td>
                             <td><?php echo (int) $item->season; ?></td>
                             <td><?php echo $this->escape($item->regatta_date); ?></td>
                             <td><code>/<?php echo (int) $item->season; ?>/<?php echo $this->escape($item->alias); ?></code></td>

@@ -42,6 +42,10 @@ final class CheckRunner
             return $this->rejected('too_large', 'COM_SAILWAVEIMPORT_CHECK_TOO_LARGE', [self::kb($size), self::kb($options->maxBytes)]);
         }
 
+        if ($options->standings) {
+            return $this->standings($bytes);
+        }
+
         if (str_contains($bytes, "\0") || !preg_match('/<\s*(?:html|body|table|h[1-6]|div|style)\b/i', $bytes)) {
             return $this->rejected('not_html', 'COM_SAILWAVEIMPORT_CHECK_NOT_HTML');
         }
@@ -61,8 +65,65 @@ final class CheckRunner
         return new CheckResult($parsed, $f);
     }
 
+    /**
+     * Season standings are whatever the scorer's spreadsheet saves, so they need not come from Sailwave
+     * and nothing about events, races or "final" is asked of them.
+     */
+    private function standings(string $bytes): CheckResult
+    {
+        if (StandingsCsv::looksLikeHtml($bytes)) {
+            if (str_contains($bytes, "\0")) {
+                return $this->rejected('not_standings', 'COM_SAILWAVEIMPORT_CHECK_NOT_STANDINGS');
+            }
+
+            $parsed = $this->parser->parse($bytes);
+            $f      = [];
+
+            $this->unsafe($parsed, $f);
+
+            if ($parsed->isSailwave && $parsed->raceTableCount > 0) {
+                $f[] = new Finding(Finding::WARN, 'results_as_standings', 'COM_SAILWAVEIMPORT_CHECK_RESULTS_AS_STANDINGS');
+            }
+
+            return new CheckResult($parsed, $f);
+        }
+
+        if (StandingsCsv::parse($bytes) === null) {
+            return $this->rejected('not_standings', 'COM_SAILWAVEIMPORT_CHECK_NOT_STANDINGS');
+        }
+
+        return new CheckResult(new ParsedFile(
+            isSailwave: false,
+            templateKind: StandingsCsv::KIND,
+            charset: StandingsCsv::charset($bytes),
+            title: '',
+            event: '',
+            venue: '',
+            statusKind: '',
+            statusText: '',
+            fleets: [],
+            raceCount: 0,
+            raceTableCount: 0,
+            summaryTableCount: 0,
+            scriptHosts: [],
+            inlineScripts: 0,
+            unusualContent: [],
+            savedFromBrowser: false,
+        ), []);
+    }
+
     /** @param list<Finding> $f */
     private function content(ParsedFile $p, array &$f): void
+    {
+        $this->unsafe($p, $f);
+
+        if ($p->raceCount === 0) {
+            $f[] = new Finding(Finding::WARN, 'no_races', 'COM_SAILWAVEIMPORT_CHECK_NO_RACES');
+        }
+    }
+
+    /** @param list<Finding> $f */
+    private function unsafe(ParsedFile $p, array &$f): void
     {
         if ($p->savedFromBrowser) {
             $f[] = new Finding(Finding::WARN, 'saved_page', 'COM_SAILWAVEIMPORT_CHECK_SAVED_PAGE');
@@ -76,10 +137,6 @@ final class CheckRunner
 
         if ($strange !== []) {
             $f[] = new Finding(Finding::WARN, 'unusual_script', 'COM_SAILWAVEIMPORT_CHECK_UNUSUAL_SCRIPT', [implode(', ', $strange)]);
-        }
-
-        if ($p->raceCount === 0) {
-            $f[] = new Finding(Finding::WARN, 'no_races', 'COM_SAILWAVEIMPORT_CHECK_NO_RACES');
         }
     }
 

@@ -2,7 +2,7 @@
 
 A Joomla extension that gets a sailing club's [Sailwave](https://www.sailwave.com) results onto its website exactly as Sailwave made them, without copying, pasting or editing HTML.
 
-**Status: version 0.5.0, a pre-release. In use on a club website; see [`docs/club-test-checklist.md`](docs/club-test-checklist.md) for what to test on your own.** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Older results can be imported in bulk, and signed-in members can search them. Automatic posting is optional. Setup is in [`docs/install.md`](docs/install.md); the scorer's side is in [`docs/ftp-setup.md`](docs/ftp-setup.md) and [`docs/scorer-checklist.md`](docs/scorer-checklist.md). The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md). From 0.6.0, Joomla offers new versions itself.
+**Status: version 0.7.0, a pre-release. In use on a club website; see [`docs/club-test-checklist.md`](docs/club-test-checklist.md) for what to test on your own.** Results can be uploaded, checked, published, replaced and restored, and files in an FTP inbox are picked up and emailed about. Older results can be imported in bulk, and signed-in members can search them. A season can also carry its standings, uploaded as CSV. Automatic posting is optional. Setup is in [`docs/install.md`](docs/install.md); the scorer's side is in [`docs/ftp-setup.md`](docs/ftp-setup.md) and [`docs/scorer-checklist.md`](docs/scorer-checklist.md). The brief is in [`docs/build-brief.md`](docs/build-brief.md); local development is in [`dev/README.md`](dev/README.md). From 0.6.0, Joomla offers new versions itself.
 
 ## The idea
 

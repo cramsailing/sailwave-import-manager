@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- **Season standings.** A new type of entry, listed above a season's regattas. Upload the standings sheet saved as CSV (or a web page), check the preview and publish, as for results. A blank line in the CSV starts a new table, and a line with one filled cell is its heading. Tables sit side by side on a wide screen and stack on a narrow one.
+- Standings do not count towards "results posted for N of M regattas", and adding them does not change the current season. A file from the FTP inbox is never matched or posted to them.
+- **Import older results** takes an optional `type` column.
+- The database gains one column; Joomla adds it on upgrade.
+
 ## 0.6.0
 
 - Joomla now offers new versions under **System → Update → Extensions**. Install 0.6.0 by hand once; later versions are offered from then on.

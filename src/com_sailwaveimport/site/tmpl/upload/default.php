@@ -11,6 +11,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 /** @var \SailwaveImportManager\Component\SailwaveImport\Site\View\Upload\HtmlView $this */
 ?>
@@ -28,23 +29,18 @@ use Joomla\CMS\Router\Route;
         <li><?php echo Text::_('COM_SAILWAVEIMPORT_UI_STEP_2'); ?></li>
         <li><?php echo Text::_('COM_SAILWAVEIMPORT_UI_STEP_3'); ?></li>
     </ol>
+    <p class="swi-muted swi-small"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_UPLOAD_STANDINGS'); ?></p>
 
     <form class="swi-panel" action="<?php echo Route::_('index.php?option=com_sailwaveimport&task=upload.save'); ?>" method="post" enctype="multipart/form-data">
         <div class="swi-field">
             <label for="sw-file"><?php echo Text::_('COM_SAILWAVEIMPORT_FIELD_FILE'); ?></label>
-            <input type="file" id="sw-file" name="file" accept=".htm,.html,text/html" required>
+            <input type="file" id="sw-file" name="file" accept=".htm,.html,.csv,text/html,text/csv" required>
         </div>
         <div class="swi-field">
             <label for="sw-regatta"><?php echo Text::_('COM_SAILWAVEIMPORT_FIELD_REGATTA'); ?></label>
             <select id="sw-regatta" name="regatta_id">
                 <option value="0"><?php echo Text::_('COM_SAILWAVEIMPORT_DETECT_FROM_FILE'); ?></option>
-                <?php foreach ($this->regattas as $season => $rows) : ?>
-                    <optgroup label="<?php echo (int) $season; ?>">
-                        <?php foreach ($rows as $r) : ?>
-                            <option value="<?php echo (int) $r->id; ?>"><?php echo $this->escape($r->name . ' (' . $r->regatta_date . ')'); ?></option>
-                        <?php endforeach; ?>
-                    </optgroup>
-                <?php endforeach; ?>
+                <?php echo Ui::regattaOptions($this->regattas); ?>
             </select>
         </div>
         <?php echo HTMLHelper::_('form.token'); ?>
