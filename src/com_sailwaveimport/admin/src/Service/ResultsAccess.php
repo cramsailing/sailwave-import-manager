@@ -28,7 +28,8 @@ final class ResultsAccess
     {
         return $this->current ??= SeasonPolicy::currentSeason(
             (int) $this->params->get('current_season', 0),
-            $this->store->publishedSeasons(),
+            // Only regattas: adding a season's standings must not start the next season.
+            $this->store->publishedSeasons(true),
             (int) date('Y')
         );
     }

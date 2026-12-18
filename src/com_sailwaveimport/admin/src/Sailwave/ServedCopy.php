@@ -14,8 +14,8 @@ namespace SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave;
  * Builds the copy of a stored file that is sent to the browser.
  *
  * The stored bytes are never changed. The served copy gets one small script before </body>
- * (or at the end), and a blog-template fragment is wrapped in a minimal page so it can be framed.
- * Only ASCII is added, so the file's own character set is left alone.
+ * (or at the end), a blog-template fragment is wrapped in a minimal page so it can be framed, and
+ * standings stored as CSV are made into a page (in UTF-8). Otherwise only ASCII is added, so the file's own character set is left alone.
  */
 final class ServedCopy
 {
@@ -35,6 +35,14 @@ final class ServedCopy
         }
 
         $script = "<script>\n" . self::script() . "</script>\n";
+
+        // Season standings kept as CSV: the page is built here, and everything from the file is escaped.
+        if ($templateKind === StandingsCsv::KIND) {
+            $page = StandingsCsv::page($bytes);
+            $at   = (int) strripos($page, '</body>');
+
+            return substr($page, 0, $at) . $script . substr($page, $at);
+        }
 
         if ($templateKind === ParsedFile::KIND_BLOG && !preg_match('/<html\b/i', $bytes)) {
             return "<!doctype html>\n<html>\n<head>\n<meta name=\"viewport\" content=\"width=device-width\">\n</head>\n<body>\n"

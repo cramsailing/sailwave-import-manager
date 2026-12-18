@@ -14,19 +14,43 @@ use Joomla\CMS\Router\Route;
 use SailwaveImportManager\Component\SailwaveImport\Site\Service\Ui;
 
 /** @var \SailwaveImportManager\Component\SailwaveImport\Site\View\Results\HtmlView $this */
-$posted = count(array_filter($this->regattas, static fn ($r) => (bool) $r->has_results));
+$standings = array_values(array_filter($this->regattas, static fn ($r) => $r->kind === 'standings'));
+$regattas  = array_values(array_filter($this->regattas, static fn ($r) => $r->kind !== 'standings'));
+$posted    = count(array_filter($regattas, static fn ($r) => (bool) $r->has_results));
+$address   = static fn (object $r): string => Route::_('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $r->season . '&id=' . (int) $r->id);
 ?>
 <div class="swi sailwave-results">
     <h1><?php echo Text::_('COM_SAILWAVEIMPORT_SEASON_RESULTS'); ?></h1>
     <?php if ($this->canSearch) : ?>
         <?php require __DIR__ . '/../search/_form.php'; ?>
     <?php endif; ?>
-    <?php if ($this->regattas === []) : ?>
-        <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_NO_REGATTAS'); ?></div>
-    <?php else : ?>
-        <p class="swi-muted"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_POSTED_COUNT', $posted, count($this->regattas), (int) $this->season); ?></p>
+    <?php if ($standings !== []) : ?>
+        <h2 class="swi-group"><?php echo Text::_('COM_SAILWAVEIMPORT_KIND_STANDINGS'); ?></h2>
         <ul class="swi-list swi-events">
-            <?php foreach ($this->regattas as $regatta) : ?>
+            <?php foreach ($standings as $entry) : ?>
+                <li class="<?php echo $entry->has_results ? 'swi-event' : 'swi-event swi-event--pending'; ?>">
+                    <a href="<?php echo $address($entry); ?>">
+                        <span class="swi-event__main">
+                            <span class="swi-name"><?php echo $this->escape($entry->name); ?></span>
+                            <span class="swi-muted swi-small"><?php echo $this->escape(Text::sprintf('COM_SAILWAVEIMPORT_AS_OF', HTMLHelper::_('date', $entry->regatta_date, Text::_('DATE_FORMAT_LC3'), 'UTC'))); ?></span>
+                        </span>
+                        <?php if (!$entry->has_results) : ?>
+                            <span class="swi-chip"><?php echo Text::_('COM_SAILWAVEIMPORT_UI_NOTHING_POSTED'); ?></span>
+                        <?php endif; ?>
+                        <span class="swi-chevron" aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <?php if ($regattas === []) : ?>
+        <?php if ($standings === []) : ?>
+            <div class="swi-empty"><?php echo Text::_('COM_SAILWAVEIMPORT_NO_REGATTAS'); ?></div>
+        <?php endif; ?>
+    <?php else : ?>
+        <p class="swi-muted"><?php echo Text::sprintf('COM_SAILWAVEIMPORT_POSTED_COUNT', $posted, count($regattas), (int) $this->season); ?></p>
+        <ul class="swi-list swi-events">
+            <?php foreach ($regattas as $regatta) : ?>
                 <?php
                 $summary = Ui::summary($regatta->current_summary);
                 $status  = $summary['statusKind'] ?? '';
@@ -46,7 +70,7 @@ $posted = count(array_filter($this->regattas, static fn ($r) => (bool) $r->has_r
                 }
                 ?>
                 <li class="<?php echo $regatta->has_results ? 'swi-event' : 'swi-event swi-event--pending'; ?>">
-                    <a href="<?php echo Route::_('index.php?option=com_sailwaveimport&view=regatta&season=' . (int) $regatta->season . '&id=' . (int) $regatta->id); ?>">
+                    <a href="<?php echo $address($regatta); ?>">
                         <span class="swi-date" aria-hidden="true">
                             <span><?php echo HTMLHelper::_('date', $regatta->regatta_date, 'M', 'UTC'); ?></span>
                             <strong><?php echo HTMLHelper::_('date', $regatta->regatta_date, 'j', 'UTC'); ?></strong>

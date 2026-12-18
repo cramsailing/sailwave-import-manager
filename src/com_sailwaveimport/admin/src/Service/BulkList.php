@@ -20,7 +20,7 @@ final class BulkList
     public const MAX_ROWS = 1000;
 
     /**
-     * @return array{error:?string, rows:list<array{line:int,season:int,name:string,date:string,file:string,error:?string}>}
+     * @return array{error:?string, rows:list<array{line:int,season:int,name:string,date:string,file:string,kind:string,error:?string}>}
      *         `error` is a problem with the whole list; a row's `error` is a problem with that line.
      */
     public static function parse(string $csv): array
@@ -64,15 +64,18 @@ final class BulkList
             $name   = $get('name');
             $date   = self::date($get('date'));
             $file   = $get('file');
+            // Optional column: blank or missing means a regatta.
+            $kind   = isset($columns['type']) && $get('type') !== '' ? strtolower($get('type')) : 'regatta';
             $error  = match (true) {
                 $season < 1990 || $season > 2200 => 'COM_SAILWAVEIMPORT_IMPORT_ERROR_SEASON',
                 $name === '' || mb_strlen($name) > 255 => 'COM_SAILWAVEIMPORT_IMPORT_ERROR_NAME',
                 $date === null => 'COM_SAILWAVEIMPORT_IMPORT_ERROR_DATE',
                 !self::safeFile($file) => 'COM_SAILWAVEIMPORT_IMPORT_ERROR_FILE_NAME',
+                $kind !== 'regatta' && $kind !== 'standings' => 'COM_SAILWAVEIMPORT_IMPORT_ERROR_TYPE',
                 default => null,
             };
 
-            $rows[] = ['line' => $line, 'season' => $season, 'name' => $name, 'date' => (string) $date, 'file' => $file, 'error' => $error];
+            $rows[] = ['line' => $line, 'season' => $season, 'name' => $name, 'date' => (string) $date, 'file' => $file, 'kind' => $kind, 'error' => $error];
         }
 
         return $rows === [] ? ['error' => 'COM_SAILWAVEIMPORT_IMPORT_ERROR_EMPTY', 'rows' => []] : ['error' => null, 'rows' => $rows];

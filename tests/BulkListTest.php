@@ -13,7 +13,7 @@ final class BulkListTest extends TestCase
 
         $this->assertNull($list['error']);
         $this->assertSame(
-            [['line' => 2, 'season' => 2019, 'name' => 'Cup, The', 'date' => '2019-07-12', 'file' => 'a.html', 'error' => null]],
+            [['line' => 2, 'season' => 2019, 'name' => 'Cup, The', 'date' => '2019-07-12', 'file' => 'a.html', 'kind' => 'regatta', 'error' => null]],
             $list['rows']
         );
     }

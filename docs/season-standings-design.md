@@ -1,4 +1,4 @@
-# Season standings (design, not yet built)
+# Season standings (design, built in 0.7.0)
 
 Show a season's overall standings on that season's results page.
 
@@ -33,7 +33,7 @@ The preview is the check that the right sheet was saved: only what is in the fil
 
 ## Data
 
-One new column on `#__sailwaveimport_regattas`, added by `updates/mysql/0.5.0.sql` and to the install script:
+One new column on `#__sailwaveimport_regattas`, added by `updates/mysql/0.7.0.sql` and to the install script:
 
 ```sql
 ALTER TABLE `#__sailwaveimport_regattas` ADD COLUMN `kind` varchar(12) NOT NULL DEFAULT 'regatta' AFTER `season`;
@@ -111,7 +111,7 @@ An HTML file must be a single, self-contained page. It is meant for bringing in 
 - CSV: several tables, headings, empty columns, quoted commas, both encodings, and markup in a cell shown as text.
 - Bulk list: with and without the `type` column.
 - Season rule: a standings entry in a later season does not change the current season.
-- On a development site: upgrade from 0.4.1; post, replace and undo standings; signed-out view of an earlier season; a season with no standings looks as before.
+- On a development site: upgrade from 0.6.0; post, replace and undo standings; signed-out view of an earlier season; a season with no standings looks as before.
 
 ## Not included
 

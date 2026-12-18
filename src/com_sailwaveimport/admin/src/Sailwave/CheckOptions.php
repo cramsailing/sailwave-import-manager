@@ -25,6 +25,8 @@ final class CheckOptions
         /** The "as of" line of that live version, for telling whether a new file is older. */
         public readonly ?string $currentStatusText = null,
         public readonly ?int $regattaSeason = null,
+        /** The file is meant for a season standings entry, not a regatta. */
+        public readonly bool $standings = false,
     ) {
     }
 }

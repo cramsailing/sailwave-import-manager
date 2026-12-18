@@ -37,6 +37,12 @@ class RegattaTable extends Table
         $this->name       = trim((string) $this->name);
         $this->match_text = trim((string) $this->match_text);
 
+        $this->kind = $this->kind === 'standings' ? 'standings' : 'regatta';
+
+        if ($this->kind === 'standings') {
+            $this->match_text = '';
+        }
+
         if ($this->name === '') {
             $this->setError(Text::_('COM_SAILWAVEIMPORT_ERROR_NAME_REQUIRED'));
 
@@ -105,7 +111,7 @@ class RegattaTable extends Table
     }
 
     /**
-     * Once files have been posted, the season and address word are fixed, so links never break.
+     * Once files have been posted, the season and address word are fixed, so links never break, and so is the type.
      */
     private function addressIsLocked(): bool
     {
@@ -113,13 +119,13 @@ class RegattaTable extends Table
         $id  = (int) $this->id;
         $old = $db->setQuery(
             $db->getQuery(true)
-                ->select([$db->quoteName('season'), $db->quoteName('alias')])
+                ->select([$db->quoteName('season'), $db->quoteName('alias'), $db->quoteName('kind')])
                 ->from($db->quoteName('#__sailwaveimport_regattas'))
                 ->where($db->quoteName('id') . ' = :id')
                 ->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER)
         )->loadObject();
 
-        if (!$old || ((int) $old->season === $this->season && $old->alias === $this->alias)) {
+        if (!$old || ((int) $old->season === $this->season && $old->alias === $this->alias && $old->kind === $this->kind)) {
             return false;
         }
 

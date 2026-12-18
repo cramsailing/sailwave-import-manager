@@ -228,7 +228,7 @@ final class BulkImport
             return $fail('COM_SAILWAVEIMPORT_IMPORT_ERROR_MISSING');
         }
 
-        $result = $this->checks->run($bytes, new CheckOptions(maxBytes: $maxBytes, regattaName: $row['name'], matchText: '', regattaSeason: $row['season']));
+        $result = $this->checks->run($bytes, new CheckOptions(maxBytes: $maxBytes, regattaName: $row['name'], matchText: '', regattaSeason: $row['season'], standings: $row['kind'] === 'standings'));
 
         if ($result->isRejected()) {
             $finding = $result->findings[0];
@@ -252,6 +252,11 @@ final class BulkImport
         $alias    = substr($alias, 0, 90);
         $alias    = BulkList::freeAlias($alias, $taken);
         $existing = $regattas[$row['season'] . '/' . $alias] ?? null;
+
+        // Never put a regatta's file on a standings entry with the same address word, or the reverse.
+        if ($existing && $existing->kind !== $row['kind']) {
+            return $fail('COM_SAILWAVEIMPORT_IMPORT_ERROR_OTHER_TYPE');
+        }
 
         if ($existing && $existing->has_results) {
             return $fail('COM_SAILWAVEIMPORT_IMPORT_SKIP_HAS_RESULTS', 'skip');
@@ -281,7 +286,7 @@ final class BulkImport
     private function existingRegattas(): array
     {
         $query = $this->db->getQuery(true)
-            ->select($this->db->quoteName(['r.id', 'r.season', 'r.alias', 'r.published']))
+            ->select($this->db->quoteName(['r.id', 'r.season', 'r.kind', 'r.alias', 'r.published']))
             ->select('EXISTS (SELECT 1 FROM ' . $this->db->quoteName('#__sailwaveimport_uploads', 'u')
                 . " WHERE u.regatta_id = r.id AND u.state IN ('current', 'withdrawn')) AS has_results")
             ->from($this->db->quoteName('#__sailwaveimport_regattas', 'r'));
@@ -310,6 +315,7 @@ final class BulkImport
         // No match text: an old season's regatta is only ever chosen by a person.
         $regatta = (object) [
             'season'       => $row['season'],
+            'kind'         => $row['kind'],
             'name'         => $row['name'],
             'alias'        => $row['alias'],
             'regatta_date' => $row['date'],
@@ -327,7 +333,7 @@ final class BulkImport
 
     private function insertUpload(array $row, int $regattaId, string $bytes, string $batch, string $now, int $userId): void
     {
-        $result = $this->checks->run($bytes, new CheckOptions(maxBytes: strlen($bytes), regattaName: $row['name'], matchText: '', regattaSeason: $row['season']));
+        $result = $this->checks->run($bytes, new CheckOptions(maxBytes: strlen($bytes), regattaName: $row['name'], matchText: '', regattaSeason: $row['season'], standings: $row['kind'] === 'standings'));
         $parsed = $result->parsed;
         $json   = static fn (array $data): string => (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
 

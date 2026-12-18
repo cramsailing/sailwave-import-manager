@@ -48,18 +48,26 @@ final class UploadStore
         return $this->db->setQuery($query)->loadObject() ?: null;
     }
 
-    /** @return list<int> */
-    public function publishedSeasons(): array
+    /**
+     * @param bool $regattasOnly Leave out seasons that have standings and no regatta.
+     *
+     * @return list<int>
+     */
+    public function publishedSeasons(bool $regattasOnly = false): array
     {
         $query = $this->db->getQuery(true)
             ->select('DISTINCT ' . $this->db->quoteName('season'))
             ->from($this->db->quoteName('#__sailwaveimport_regattas'))
             ->where($this->db->quoteName('published') . ' = 1');
 
+        if ($regattasOnly) {
+            $query->where($this->db->quoteName('kind') . " = 'regatta'");
+        }
+
         return array_map('intval', $this->db->setQuery($query)->loadColumn());
     }
 
-    /** @return list<object> Regattas of a season, with whether results are posted. */
+    /** @return list<object> Entries of a season (regattas and standings), with whether anything is posted. */
     public function regattasForSeason(int $season): array
     {
         $query = $this->db->getQuery(true)

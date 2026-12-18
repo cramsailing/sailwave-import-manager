@@ -13,6 +13,7 @@ namespace SailwaveImportManager\Component\SailwaveImport\Administrator\Service;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\SearchText;
+use SailwaveImportManager\Component\SailwaveImport\Administrator\Sailwave\StandingsCsv;
 
 \defined('_JEXEC') or die;
 
@@ -40,7 +41,9 @@ final class SearchStore
         $uploads = new UploadStore($this->db);
 
         foreach (array_slice($ids, 0, $limit) as $id) {
-            $text  = SearchText::extract((string) $uploads->content($id));
+            $bytes = (string) $uploads->content($id);
+            $csv   = $uploads->uploadForPreview($id)?->template_kind === StandingsCsv::KIND;
+            $text  = $csv ? StandingsCsv::searchText($bytes) : SearchText::extract($bytes);
             $query = $this->db->getQuery(true)
                 ->update($this->db->quoteName('#__sailwaveimport_uploads'))
                 ->set($this->db->quoteName('search_text') . ' = :text')

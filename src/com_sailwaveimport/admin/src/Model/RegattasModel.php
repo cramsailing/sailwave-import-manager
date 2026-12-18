@@ -20,7 +20,7 @@ class RegattasModel extends ListModel
     {
         if (empty($config['filter_fields'])) {
             $config['filter_fields'] = [
-                'id', 'a.id', 'name', 'a.name', 'season', 'a.season',
+                'id', 'a.id', 'name', 'a.name', 'season', 'a.season', 'kind',
                 'regatta_date', 'a.regatta_date', 'published', 'a.published',
             ];
         }
@@ -37,6 +37,7 @@ class RegattasModel extends ListModel
     {
         $id .= ':' . $this->getState('filter.search');
         $id .= ':' . $this->getState('filter.season');
+        $id .= ':' . $this->getState('filter.kind');
         $id .= ':' . $this->getState('filter.published');
 
         return parent::getStoreId($id);
@@ -68,6 +69,13 @@ class RegattasModel extends ListModel
         if ($season > 0) {
             $query->where($db->quoteName('a.season') . ' = :season')
                 ->bind(':season', $season, ParameterType::INTEGER);
+        }
+
+        $kind = (string) $this->getState('filter.kind');
+
+        if ($kind === 'regatta' || $kind === 'standings') {
+            $query->where($db->quoteName('a.kind') . ' = :kind')
+                ->bind(':kind', $kind);
         }
 
         $search = trim((string) $this->getState('filter.search'));

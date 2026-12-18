@@ -5,6 +5,11 @@
 		<field name="season" type="sql" label="COM_SAILWAVEIMPORT_FIELD_SEASON" class="js-select-submit-on-change" query="SELECT DISTINCT season AS value, season AS text FROM #__sailwaveimport_regattas ORDER BY season DESC" key_field="value" value_field="text">
 			<option value="">COM_SAILWAVEIMPORT_SELECT_SEASON</option>
 		</field>
+		<field name="kind" type="list" label="COM_SAILWAVEIMPORT_FIELD_KIND" class="js-select-submit-on-change" validate="options">
+			<option value="">COM_SAILWAVEIMPORT_SELECT_KIND</option>
+			<option value="regatta">COM_SAILWAVEIMPORT_KIND_REGATTA</option>
+			<option value="standings">COM_SAILWAVEIMPORT_KIND_STANDINGS</option>
+		</field>
 		<field name="published" type="status" label="JSTATUS" class="js-select-submit-on-change">
 			<option value="">JOPTION_SELECT_PUBLISHED</option>
 		</field>
